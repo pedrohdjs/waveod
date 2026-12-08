@@ -25,6 +25,7 @@ struct settings {
     uint8_t cpu_clock;                      /* index of settings_cpu_mhz: 0 = 600 MHz, else an overclock */
     uint8_t scene_view;                     /* the scenes tab: 0 the cards, 1 the chain over the scene keys, 2 the same with
                                                BANK - / + over C / D (SETTINGS_SCENE_VIEWS) */
+    uint8_t tuner_mono;                     /* the tuner reads one note only: no strummed view of the six strings */
 };
 
 #define SETTINGS_LANGUAGES 32                /* stored indices kept (ui/i18n_msgs.h has how many exist) */

@@ -50,6 +50,9 @@ There is nothing to switch: pluck one string on its own and the tuner goes back 
 two of the four lower strings still sound, the six columns stay, so a strum that decays unevenly does not flip back
 to the single note and forth.
 
+To use only the one-note tuner, set `STRUMMED` to `OFF` in GLOBAL › `TUNER` (or in waveod Studio, Global › Tuner):
+the six columns never show, whatever you strum.
+
 ### How to open the tuner
 
 - Press **A** and **B** together (on the factory presets; see [Controls](07-controls.md) to change it).

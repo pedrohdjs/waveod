@@ -2,6 +2,7 @@
   "fw.settings.a4": "REFERENCIA A4",
   "fw.settings.tuner_out": "AUDIO AFINADOR",
   "fw.settings.tuner_view": "VISTA",
+  "fw.settings.tuner_strum": "RASGUEO",
   "fw.settings.input_level": "NIVEL IN",
   "fw.settings.input_mode": "ENTRADA",
   "fw.settings.aux": "NIVEL AUX IN",

@@ -2,6 +2,7 @@
   "fw.settings.a4": "A4 REFERENCE",
   "fw.settings.tuner_out": "TUNER AUDIO",
   "fw.settings.tuner_view": "DISPLAY",
+  "fw.settings.tuner_strum": "STRUMMED",
   "fw.settings.input_level": "IN LEVEL",
   "fw.settings.input_mode": "INPUT",
   "fw.settings.aux": "AUX IN LEVEL",

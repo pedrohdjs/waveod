@@ -53,6 +53,9 @@ Não há nada para trocar: toque uma corda sozinha e o afinador volta para a vis
 menos duas das quatro cordas graves ainda estiverem soando, as seis colunas ficam; um rasgueado que decai de forma
 desigual não fica alternando entre as duas visualizações.
 
+Para usar só o afinador de uma nota, ajuste `STRUMMED` para `OFF` em GLOBAL › `TUNER` (ou no waveod Studio, Global ›
+Afinador): as seis colunas nunca aparecem, não importa o que você toque.
+
 ### Como abrir o afinador
 
 - Pise em **A** e **B** juntos (nos presets de fábrica; veja [Controles](07-controls.md) para mudar isso).

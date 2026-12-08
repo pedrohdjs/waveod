@@ -4,6 +4,9 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 
 ## Não lançado
 
+- A visualização de rasgueado do afinador pode ser desligada: GLOBAL › TUNER › STRUMMED (ON de fábrica) em OFF
+  deixa as seis cordas de fora, e o afinador sempre lê uma nota só, mesmo com várias cordas soando. O waveod Studio
+  tem o ajuste em Global › Afinador, como Rasgueado (6 cordas), quando o pedal o informa.
 - O waveod Studio explora o [TONE3000](https://www.tone3000.com): nas telas NAM e IRs, Browse TONE3000 abre o
   catálogo numa janela do próprio Studio, mostrando só o que o slot aceita (capturas NAM A2, que rodam no motor NAM
   do pedal, ou IRs). Entre na sua conta uma vez, escolha um tone e o Studio lista os modelos dele com o criador, o

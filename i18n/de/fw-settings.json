@@ -2,6 +2,7 @@
   "fw.settings.a4": "REFERENZ A4",
   "fw.settings.tuner_out": "TUNER-AUDIO",
   "fw.settings.tuner_view": "ANZEIGE",
+  "fw.settings.tuner_strum": "AKKORD",
   "fw.settings.input_level": "IN-PEGEL",
   "fw.settings.input_mode": "EINGANG",
   "fw.settings.aux": "AUX-IN-PEGEL",
