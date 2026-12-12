@@ -4,7 +4,8 @@
     ENVELOPE   Sensibilidade, Ataque, Retorno
     SEQUÊNCIA  Sincronia, Velocidade, Passos, Deslize
     ADSR       Modo (a list), Ataque, its Curva, Decaimento, its Curva, Sustentação, Duração (ONE SHOT), Retorno, its
-               Curva, Redisparo (a list)
+               Curva, Redisparo (a list), Gatilho palheta (Desligado under -60 dB, else the threshold)
+    PALHETADA  Mais fraca, Mais forte, Gatilho (dB), Deslize
   Velocidade, Ataque and Retorno turn on a log scale (0,05..20 Hz, 1..2000 / 10..5000 ms, an ADSR's times 0..10 s: a
   linear one would spend the knob on the slow end). While synced, Velocidade shows the rate the division gives at the preset's tempo, dimmed;
   turning it frees the rate from there. Double click = the pedal's starting value (modDefault).
@@ -106,6 +107,22 @@
       const retrigs = [t('mod.retrig_here'), t('mod.retrig_zero')];
       out.push({ p: param(t('mod.knob_retrig'), a.retrig ? 1 : 0, 0, 1, 1, 0, retrigs[a.retrig ? 1 : 0], retrigs),
                  set: (v) => (m.retrig = v >= 0.5 ? 1 : 0), reset: () => (m.retrig = 0) });
+      const pk = C.pickOf(m), off = C.MOD_DB_MIN - 1;     // the knob's left end: no pick trigger
+      out.push({ p: param(t('mod.knob_pick'), pk.pick ? pk.thresh : off, off, 0, 1, off,
+                          pk.pick ? `${pk.thresh} dB` : t('mod.pick_off')),
+                 set: (v) => { const d = Math.round(clamp(v, off, 0)); m.pick = d > off ? 1 : 0; if (d > off) m.thresh = d; },
+                 reset: () => (m.pick = 0) });
+    } else if (m.type === 'pick') {
+      const pk = C.pickOf(m), P = C.pickOf(C.modDefault('pick'));
+      const db = (name: string, key: 'soft' | 'hard' | 'thresh', v: number) => out.push({
+        p: param(name, v, C.MOD_DB_MIN, 0, 1, P[key], `${v} dB`),
+        set: (x) => (m[key] = Math.round(clamp(x, C.MOD_DB_MIN, 0))), reset: () => (m[key] = P[key]),
+      });
+      db(t('mod.knob_soft'), 'soft', pk.soft);
+      db(t('mod.knob_hard'), 'hard', pk.hard);
+      db(t('mod.knob_thresh'), 'thresh', pk.thresh);
+      out.push({ p: param(t('mod.knob_slide'), pos(pk.slide + 1, 1, 2001), 0, LOG, 1, pos(P.slide + 1, 1, 2001), ms(pk.slide)),
+                 set: (u) => (m.slide = Math.round(clamp(val(u, 1, 2001) - 1, 0, 2000))), reset: () => (m.slide = P.slide) });
     }
     return out;
   });

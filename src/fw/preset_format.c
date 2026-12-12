@@ -227,6 +227,10 @@ void preset_mod_default(struct preset_mod *m, int type)
     m->sustain = 60;
     m->hold = 0;
     m->trig = MT_HOLD;
+    m->thresh = -40;                                        /* pick: the trigger, the softest and hardest picks */
+    m->soft = -30;
+    m->hard = -10;
+    m->slide = 10;
     if (type == MOD_ADSR) {
         m->attack = 50;
         m->release = 400;

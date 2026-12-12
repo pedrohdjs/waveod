@@ -5,14 +5,15 @@ quiser dos blocos do preset: uma varredura lenta num filtro, um tremolo num bloc
 um swell quando você pisa num footswitch. Para os detalhes técnicos, veja
 [a referência dos moduladores](../../modulators.md).
 
-## Os quatro tipos
+## Os cinco tipos
 
 | Tipo | O que faz |
 |---|---|
 | `LFO` | Uma onda que se repete sozinha: senoidal, triangular, quadrada, dente de serra ou aleatória. |
 | `Envelope` | Segue a força com que você toca: sobe quando você toca mais forte, desce conforme a nota morre. |
 | `Sequence` | Até 16 passos, um depois do outro, como um sequenciador de passos. |
-| `ADSR` | Uma forma que toca quando você pisa num footswitch ou manda um CC MIDI: sobe, cai até um nível, fica nele enquanto você segura e depois vai sumindo. |
+| `ADSR` | Uma forma que toca quando você pisa num footswitch, manda um CC MIDI ou palheta uma nota: sobe, cai até um nível, fica nele enquanto você segura e depois vai sumindo. |
+| `Pick` | A força com que você palhetou a última nota: um valor por palhetada, mantido até a próxima. |
 
 Um modulador em `Off` não move nada.
 
@@ -70,7 +71,7 @@ Um modulador de cada vez, de cima para baixo:
 
 - a barra superior: `Modulator 1` e, abaixo, o primeiro knob que ele move (`Moves Room Mix`). Os números `1` a `4`
   à direita mostram os outros moduladores (cinza quando estão em `Off`); toque em um para vê-lo;
-- os tipos, `Off`, `LFO`, `Envelope`, `Sequence` e `ADSR`, com o que está em uso destacado. Toque em um para mudar o
+- os tipos, `Off`, `LFO`, `Envelope`, `Sequence`, `ADSR` e `Pick`, com o que está em uso destacado. Toque em um para mudar o
   tipo;
 - o desenho do que o modulador está fazendo, com uma linha de texto acima e, à direita, o valor atual dele em % (não
   num ADSR). Um modulador em `Off` diz `Off · choose a type above`;
@@ -161,7 +162,7 @@ O ADSR fica em 0 até alguma coisa dispará-lo. Aí ele sobe até o topo (`Attac
 (`Decay`), fica ali e volta a 0 (`Release`). O desenho mostra a forma, cada parte tão larga quanto o tempo dela, e um
 ponto onde ele está agora. Toque no desenho para experimentar sem footswitch.
 
-Os ajustes dele ocupam quatro linhas (a quarta só no modo `One shot`): os **knobs 1, 2, 3** giram a linha que está
+Os ajustes dele ocupam quatro linhas: os **knobs 1, 2, 3** giram a linha que está
 nos cartões dos knobs, e a próxima linha aparece acima deles em cartões pequenos.
 
 | Ajuste | O que faz |
@@ -172,10 +173,28 @@ nos cartões dos knobs, e a próxima linha aparece acima deles em cartões peque
 | `Pressed again` | Quando ele é disparado de novo enquanto toca: `From here` (sobe de onde está, sem salto) ou `From 0`. |
 | `Attack curve`, `Decay curve`, `Release curve` | `Straight`, ou `-100` (começa devagar) a `+100` (começa rápido). |
 | `Hold time` | Só `One shot`: quanto tempo ele fica na sustentação, `0 ms` a `10.00 s`. |
+| `Pick trigger` | `Off`, ou um nível de `-60 dB` a `0 dB`: cada nota palhetada acima dele dispara o ADSR, como um acionamento de gatilho. No modo `While held` ele fica na sustentação enquanto a nota soa acima desse nível e vai sumindo quando ela morre (uma nova palhetada ataca de novo); no `One shot` cada palhetada toca a forma inteira; no `Latch` uma palhetada dispara, a próxima o deixa sumir. Footswitches e CCs MIDI continuam disparando também. |
 
 Um toque é um acionamento que não segura o ADSR: um toque no desenho, um footswitch em `press` ou `long press`, a
 chave da ponta, um footswitch externo. No modo `While held`, um toque faz a forma inteira tocar uma vez, ficando na
 sustentação pelo `Hold time` do modo `One shot`; no modo `Latch`, ele dispara o ADSR ou o deixa sumir.
+
+### Pick
+
+O modulador Pick dá a um knob um valor por nota: a força com que você a palhetou. Cada palhetada acima de `Trigger`
+define o valor pelo pico dela, de `0%` em `Softest` a `100%` em `Hardest`, e o valor fica ali enquanto a nota soa,
+no silêncio depois dela, até a próxima palhetada. Assim o ganho de um drive pode ficar em 40 nas palhetadas fracas e
+em 100 nas fortes sem seguir a nota enquanto ela morre, como um envelope faria. O texto acima do desenho dá o nível
+da última palhetada (`Last pick -22 dB · holds until the next`): palhete a sua nota mais fraca e a mais forte e
+acerte os dois extremos com esses números. Uma palhetada numa nota que ainda soa conta quando a nota já caiu um
+pouco (6 dB) desde o ataque.
+
+| Ajuste | O que faz |
+|---|---|
+| `Softest` | O nível de palhetada que dá `0%`: `-60 dB` a `0 dB`. Palhetadas mais fracas também dão `0%`. |
+| `Hardest` | O nível de palhetada que dá `100%`: `-60 dB` a `0 dB`. Palhetadas mais fortes também dão `100%`. |
+| `Trigger` | Palhetadas abaixo desse nível não mudam nada (o ruído, uma corda encostada sem querer): `-60 dB` a `0 dB`. |
+| `Slide` (segunda linha) | Quanto tempo o valor leva para chegar ao de uma nova palhetada: `0 ms` (um salto) a `2.00 s`. |
 
 ## Disparando um ADSR
 

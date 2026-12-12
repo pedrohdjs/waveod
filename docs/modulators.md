@@ -1,7 +1,7 @@
 # Modulators
 
 Four modulators per preset (MOD 1-4) move any parameter of its blocks on their own: an LFO, an envelope that
-follows the guitar, or a step sequencer. They are keys of the control table like the pedals: a modulator's
+follows the guitar, a step sequencer, an ADSR, or how hard the last pick was. They are keys of the control table like the pedals: a modulator's
 parameter links go from their `off` value (the modulator at 0) to their `on` value (at 1) along a curve, and one
 modulator may move any number of parameters.
 
@@ -10,7 +10,8 @@ modulator may move any number of parameters.
 | LFO | a shape repeating: sine (from its bottom), triangle, square, saw up / down, random (a new value each cycle), smooth random | rate 0.05-20 Hz or synced to a note division of the tempo (1/1 .. 1/16, dotted, triplets); start phase |
 | ENVELOPE | the guitar's level at the chain's input, -60 dB .. 0 dB (plus the sensitivity) | sensitivity -20..+40 dB, attack, release |
 | SEQUENCE | 1-16 steps of 0..100 % one after the other | rate (a step per 1 / rate s) or synced (a step per division); glide (% of a step) |
-| ADSR | 0 at rest; when a key triggers it: up to 1 (attack), down to the sustain (decay), there while the gate is open, back to 0 (release) | attack, decay, release, hold 0-10 s; sustain 0-100 %; a curve per stage (-100 slow start .. 0 straight .. +100 fast start); trigger mode; retrigger from 0 or from where it is |
+| ADSR | 0 at rest; when a key triggers it: up to 1 (attack), down to the sustain (decay), there while the gate is open, back to 0 (release) | attack, decay, release, hold 0-10 s; sustain 0-100 %; a curve per stage (-100 slow start .. 0 straight .. +100 fast start); trigger mode; retrigger from 0 or from where it is; pick trigger off or -60..0 dB |
+| PICK | how hard the last pick was: its peak from `soft` dB (0) to `hard` dB (1), held until the next pick | softest, hardest -60..0 dB; trigger -60..0 dB (softer picks change nothing); slide 0-2000 ms |
 
 They restart when the preset loads, so an LFO or a sequence starts from the same place every time; an ADSR goes back
 to rest and lets go of the keys that held it.
@@ -58,6 +59,35 @@ from 0* a new attack starts at the bottom. Stages shorter than a block (1.45 ms)
 - **In waveod Studio:** the same, with the shape drawn and dragged (below). Scripts use `wvpreset` / `controls`
   (`Preset.set_mods`, `Link(..., MOD_TRIG, -1, mod)`).
 
+## Picks: the PICK modulator and the ADSR's pick trigger
+
+Both listen to the guitar at the chain's input (the block the envelope reads) with the same detector
+(`pick_detect`, `engine/modulators.c`):
+
+- **A pick** is a block whose peak reaches the threshold (`thresh` dB) and is at least 6 dB over the level followed
+  so far (a peak follower, 5 ms up, 80 ms down). So a note picked from silence counts, and so does a pick on a note
+  still ringing once it has come down 6 dB from its attack; a steady or slowly dying note does not. At most one pick
+  per 30 ms, so the attack's own first blocks are not picks again.
+- **The note rings** from its pick until the followed level is 6 dB under the threshold.
+- **PICK** takes the loudest block of the pick's first 8 ms (the value rises with it as it comes, so it is heard at
+  once), maps its level from `soft` dB = 0 to `hard` dB = 1 (clamped; `hard` at least 1 dB over `soft`) and slides
+  there in `slide` ms. The value then stays until the next pick, also through silence. Picks under `thresh` are
+  ignored, so the trigger sits under the softest pick that should count and over the noise. The screen's caption
+  shows the last pick's level in dB, to set `soft` and `hard` by playing.
+- **An ADSR with its pick trigger on** (`pick` 1, `thresh` dB) takes each pick as a press of a trigger: HOLD opens the
+  gate (again: a new attack from where it is, or from 0 with retrigger from 0) and closes it when the note stops
+  ringing; ONE SHOT plays the whole shape on each pick; LATCH opens on a pick and closes on the next. Its key
+  triggers work alongside (what comes last wins).
+- **The format:** PICK is type 5 (older builds skip it). It stores `thresh`, `soft`, `hard` (i8 dB) and `slide`
+  (u16 ms) where a sequence keeps its steps; an ADSR's `pick` and `thresh` take bytes 26 and 27 of its entry, which
+  were 0 (older builds read it without the pick trigger; a 0 there reads as the default -40 dB).
+- **On the pedal:** the type Pick (rows Softest, Hardest, Trigger, then Slide behind the page pill; the drawing is
+  its value over the last seconds) and the ADSR's fourth row, Pick trigger (Off at the left end, then the level).
+  The overview's card says "Starts with picks" for an ADSR with no other trigger.
+- **In waveod Studio:** the type Pick with its four knobs and a drawing of four notes picked harder and softer (the
+  guitar grey under it, `lib/modwave.ts` `pickLevel` follows the engine); the ADSR's knobs end with Pick trigger.
+- **Cost:** a peak over the block and a few compares per pick modulator; a log only during a pick's 8 ms.
+
 ## How it works
 
 - **Data:** the preset's `struct preset_mods` (`fw/preset_format.h`), chunk 12 of waveod's format. The links are
@@ -101,7 +131,8 @@ the modulators screen (`ui/screens/scr_mods.c`) on it; an ADSR's card names its 
 - **The rows below:** TYPE, then by type SHAPE, SYNC (FREE or a division), RATE (Hz, when free),
   START PHASE / SENSITIVITY, ATTACK, RELEASE / SYNC, RATE, STEPS, GLIDE and one row per step /
   MODE (HOLD, LATCH, ONE SHOT), ATTACK, ATTACK CURVE, DECAY, DECAY CURVE, SUSTAIN, HOLD TIME
-  (ONE SHOT only), RELEASE, RELEASE CURVE, RETRIGGER (FROM WHERE IT IS / FROM 0). Times 0-10 s, finer when
+  (ONE SHOT only), RELEASE, RELEASE CURVE, RETRIGGER (FROM WHERE IT IS / FROM 0), PICK TRIGGER (OFF or dB) /
+  SOFTEST, HARDEST, TRIGGER, SLIDE. Times 0-10 s, finer when
   short; curves in steps of 5 (STRAIGHT = 0). Knob 1 turns a value, MENU press steps it up.
 - **An ADSR's triggers:** a TRIGGER row per key that triggers it (TRIGGER · PRESET / STOMP / SCENES for a
   footswitch's, in that mode): the key and when; knob 1 turns a footswitch's when (WHILE HELD, PRESS,
@@ -155,6 +186,10 @@ Presets › Controls… (or Controls in the chain's bar), then **Modulators** at
   - random in range, a value per cycle;
   - the sequencer's steps and glide;
   - the envelope at -20 dB and back to 0 in silence;
+  - PICK: the value per pick level, held through the note and the silence, a softer pick and one under the
+    trigger, a pick on a note still ringing, a steady tone being one pick, slide 0; the ADSR picked: under the
+    threshold, the attack, the sustain while the note rings, the release when it dies, a new attack on a ringing note,
+    ONE SHOT and LATCH, picks ignored with the trigger off; both through waveod's format (type 5, bytes 26-27);
   - the ADSR: held / let go at their times, the curves, triggered again in the release (no jump) and from 0, a tap,
     SHOT, LATCH, a press and release in one block, stages shorter than a block, triggers from before a reset;
   - the chunk through waveod's format (an ADSR and its trigger link too; what older builds skip; a block removed

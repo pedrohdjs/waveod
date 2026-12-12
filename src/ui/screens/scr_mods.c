@@ -102,6 +102,8 @@ _Static_assert(POOL >= AVAIL / (PILL_MIN + ITEM_GAP) + 2, "the pill pool must co
 
 enum mod_field { MF_TYPE, MF_SHAPE, MF_SYNC, MF_RATE, MF_PHASE, MF_SENS, MF_ATTACK, MF_RELEASE, MF_STEPS, MF_GLIDE,
                  MF_TRIG, MF_CURVE_A, MF_DECAY, MF_CURVE_D, MF_SUSTAIN, MF_HOLD, MF_CURVE_R, MF_RETRIG,
+                 MF_PICK,                   /* an ADSR's pick trigger: off, or its threshold */
+                 MF_THRESH, MF_SOFT, MF_HARD, MF_SLIDE,     /* PICK */
                  MF_STEP_AT,                /* a sequence's step the cursor was last on (s.step_at) */
                  MF_STEP };                 /* MF_STEP + i: step i */
 
@@ -154,7 +156,7 @@ static struct {
 } s SDRAM_BSS;
 
 static const uint16_t kind_names[MOD_TYPES] = { MSG_MODS_KIND_OFF, MSG_MODS_KIND_LFO, MSG_MODS_KIND_ENV,
-                                                MSG_MODS_KIND_SEQ, MSG_MODS_KIND_ADSR };
+                                                MSG_MODS_KIND_SEQ, MSG_MODS_KIND_ADSR, MSG_MODS_KIND_PICK };
 static const uint16_t form_names[MS_SHAPES] = {
     MSG_MODS_FORM_SINE, MSG_MODS_FORM_TRIANGLE, MSG_MODS_FORM_SQUARE, MSG_MODS_FORM_SAW_UP, MSG_MODS_FORM_SAW_DOWN,
     MSG_MODS_FORM_RANDOM, MSG_MODS_FORM_SMOOTH,
@@ -225,18 +227,22 @@ static void set_rows(const struct preset_mod *m)
     static const int8_t env[1][3] = { { MF_SENS, MF_ATTACK, MF_RELEASE } };
     static const int8_t seq[2][3] = { { MF_RATE, MF_STEPS, MF_GLIDE }, { MF_SYNC, MF_STEP_AT, -1 } };
     static const int8_t adsr[4][3] = { { MF_ATTACK, MF_DECAY, MF_SUSTAIN }, { MF_RELEASE, MF_TRIG, MF_RETRIG },
-                                       { MF_CURVE_A, MF_CURVE_D, MF_CURVE_R }, { MF_HOLD, -1, -1 } };
+                                       { MF_CURVE_A, MF_CURVE_D, MF_CURVE_R }, { MF_PICK, MF_HOLD, -1 } };
+    static const int8_t pick[2][3] = { { MF_SOFT, MF_HARD, MF_THRESH }, { MF_SLIDE, -1, -1 } };
     const int8_t (*rows)[3] = 0;
     int n = 0;
     switch (m->type) {
     case MOD_LFO:  rows = lfo; n = 1; break;
     case MOD_ENV:  rows = env; n = 1; break;
     case MOD_SEQ:  rows = seq; n = 2; break;
-    case MOD_ADSR: rows = adsr; n = m->trig == MT_SHOT ? 4 : 3; break;   /* the hold time: a one shot's */
+    case MOD_ADSR: rows = adsr; n = 4; break;
+    case MOD_PICK: rows = pick; n = 2; break;
     default:       break;
     }
     if (n)
         memcpy(s.fields, rows, (size_t)n * 3);
+    if (m->type == MOD_ADSR && m->trig != MT_SHOT)
+        s.fields[3][1] = -1;                        /* the hold time: a one shot's */
     s.nrows = n;
 }
 
@@ -424,6 +430,18 @@ static void mod_knob(struct ui_ctx *ui, int field, int d)
     } else if (field == MF_RETRIG) {
         if (d & 1)
             m->retrig = !m->retrig;
+    } else if (field == MF_PICK) {                  /* off under the lowest threshold */
+        int v = m->pick ? m->thresh + d : d > 0 ? MOD_DB_MIN + d - 1 : MOD_DB_MIN - 1;
+        m->pick = v >= MOD_DB_MIN;
+        m->thresh = (int8_t)clampi(v, MOD_DB_MIN, 0);
+    } else if (field == MF_THRESH) {
+        m->thresh = (int8_t)clampi(m->thresh + d, MOD_DB_MIN, 0);
+    } else if (field == MF_SOFT) {
+        m->soft = (int8_t)clampi(m->soft + d, MOD_DB_MIN, 0);
+    } else if (field == MF_HARD) {
+        m->hard = (int8_t)clampi(m->hard + d, MOD_DB_MIN, 0);
+    } else if (field == MF_SLIDE) {
+        m->slide = (uint16_t)step_ms(m->slide, d, 0, 2000);
     } else if (field == MF_STEPS) {
         m->steps = (uint8_t)clampi(m->steps + d, 1, MOD_STEPS);
     } else if (field == MF_GLIDE) {
@@ -644,7 +662,8 @@ static const uint16_t field_labels[MF_STEP] = {
     [MF_STEPS] = MSG_MODS_SET_STEPS,     [MF_GLIDE] = MSG_MODS_SET_GLIDE,       [MF_TRIG] = MSG_MODS_SET_MODE,
     [MF_CURVE_A] = MSG_MODS_SET_CURVE_A, [MF_DECAY] = MSG_MODS_SET_DECAY,       [MF_CURVE_D] = MSG_MODS_SET_CURVE_D,
     [MF_SUSTAIN] = MSG_MODS_SET_SUSTAIN, [MF_HOLD] = MSG_MODS_SET_HOLD,         [MF_CURVE_R] = MSG_MODS_SET_CURVE_R,
-    [MF_RETRIG] = MSG_MODS_SET_RETRIG,
+    [MF_RETRIG] = MSG_MODS_SET_RETRIG,   [MF_PICK] = MSG_MODS_SET_PICK,         [MF_THRESH] = MSG_MODS_SET_THRESH,
+    [MF_SOFT] = MSG_MODS_SET_SOFT,       [MF_HARD] = MSG_MODS_SET_HARD,         [MF_SLIDE] = MSG_MODS_SET_SLIDE,
 };
 
 /* a card's name: "Step 3" for a sequence's step */
@@ -677,6 +696,15 @@ static void field_value(const struct preset_mod *m, int f, char *out, unsigned s
     case MF_CURVE_D: curve_text(m->curve[1], out, size); break;
     case MF_CURVE_R: curve_text(m->curve[2], out, size); break;
     case MF_STEP_AT: lv_snprintf(out, size, "%d%%", m->step[s.step_at % MOD_STEPS]); break;
+    case MF_PICK:    if (m->pick)
+                         lv_snprintf(out, size, "%d dB", m->thresh);
+                     else
+                         lv_snprintf(out, size, "%s", T(MSG_MODS_PICK_OFF));
+                     break;
+    case MF_THRESH:  lv_snprintf(out, size, "%d dB", m->thresh); break;
+    case MF_SOFT:    lv_snprintf(out, size, "%d dB", m->soft); break;
+    case MF_HARD:    lv_snprintf(out, size, "%d dB", m->hard); break;
+    case MF_SLIDE:   ms_text(m->slide, out, size); break;
     default:         lv_snprintf(out, size, "%s", T(m->retrig ? MSG_MODS_RETRIG_ZERO : MSG_MODS_RETRIG_HERE)); break;
     }
 }
@@ -713,6 +741,11 @@ static float field_frac(const struct preset_mod *m, int f)
     case MF_CURVE_D: return (float)(m->curve[1] + 100) / 200.0f;
     case MF_CURVE_R: return (float)(m->curve[2] + 100) / 200.0f;
     case MF_STEP_AT: return (float)m->step[s.step_at % MOD_STEPS] * 0.01f;
+    case MF_PICK:    return m->pick ? (float)(m->thresh - MOD_DB_MIN) / (float)-MOD_DB_MIN : 0.0f;
+    case MF_THRESH:  return (float)(m->thresh - MOD_DB_MIN) / (float)-MOD_DB_MIN;
+    case MF_SOFT:    return (float)(m->soft - MOD_DB_MIN) / (float)-MOD_DB_MIN;
+    case MF_HARD:    return (float)(m->hard - MOD_DB_MIN) / (float)-MOD_DB_MIN;
+    case MF_SLIDE:   return ms_frac(m->slide, 0, 2000);
     default:         return -1.0f;
     }
 }
@@ -1127,9 +1160,13 @@ static void refresh_card(struct ui_ctx *ui, int i)
             else
                 lv_snprintf(more, sizeof more, "%s", name);
             lv_snprintf(text, sizeof text, T(MSG_MODS_SUM_ADSR), more);
+        } else if (m->pick) {
+            lv_snprintf(text, sizeof text, T(MSG_MODS_SUM_ADSR), T(MSG_MODS_PICKS));
         } else {
             lv_snprintf(text, sizeof text, "%s", T(mode_names[m->trig % MT_COUNT]));
         }
+    } else if (m->type == MOD_PICK) {
+        lv_snprintf(text, sizeof text, T(MSG_MODS_SUM_PICK), m->soft, m->hard);
     }
     int right = OV_W - OV_PAD, room = right - (tx + text_w(type, &font_body_16) + 8);
     int sw = mini(text_w(text, &font_label_14), room > 0 ? room : 0);
@@ -1166,10 +1203,16 @@ static void panel_texts(struct ui_ctx *ui)
     } else if (m->type == MOD_SEQ) {
         int n = m->steps ? m->steps : 1;
         lv_snprintf(text, sizeof text, T(MSG_MODS_CAP_SEQ), (int)(mods_cycle(s.mod) % (uint32_t)n) + 1, m->steps);
+    } else if (m->type == MOD_PICK) {               /* the last pick's level: what to set soft and hard to */
+        float db = mods_pick_db(s.mod);
+        if (db > -100.0f)
+            lv_snprintf(text, sizeof text, T(MSG_MODS_CAP_PICK), (int)(db < 0.0f ? db - 0.5f : db + 0.5f));
+        else
+            lv_snprintf(text, sizeof text, "%s", T(MSG_MODS_CAP_PICK_NONE));
     }
     theme_set_text(s.caption, text);
     show(s.caption, text[0] != 0);
-    int shows = m->type == MOD_LFO || m->type == MOD_ENV || m->type == MOD_SEQ;
+    int shows = m->type == MOD_LFO || m->type == MOD_ENV || m->type == MOD_SEQ || m->type == MOD_PICK;
     show(s.now, shows);
     if (shows) {
         lv_snprintf(text, sizeof text, "%d%%", (int)(mods_value(s.mod) * 100.0f + 0.5f));
@@ -1208,7 +1251,8 @@ static void refresh_dock(struct ui_ctx *ui)
         field_value(m, f, value, sizeof value);
         card_row_set(&s.next, i, field_label(f, label, sizeof label), "", value);
     }
-    int right = block_pills_page(&s.page, s.row, m->type == MOD_SEQ ? s.nrows : 1, UI_W - UI_GUTTER);
+    int right = block_pills_page(&s.page, s.row, m->type == MOD_SEQ || m->type == MOD_PICK ? s.nrows : 1,
+                                 UI_W - UI_GUTTER);
     s.strip_w = right - UI_GUTTER;
     lv_obj_set_width(s.strip, s.strip_w);
 }

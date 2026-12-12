@@ -2,6 +2,17 @@
 
 waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.md)).
 
+## Unreleased
+
+- Two ways for a modulator to follow how you pick. A new modulator type, **Pick**, gives a parameter one value per
+  pick: how hard it was, from `Softest` (0 %, -30 dB by default) to `Hardest` (100 %, -10 dB), and the value stays
+  until the next pick (sliding there in `Slide`, 10 ms). Picks softer than `Trigger` (-40 dB) leave it as it is, and
+  the screen shows the last pick's level, to set the two ends by playing. The **ADSR** can now be started by the
+  guitar too: `Pick trigger` (off, or a level in dB) plays its shape on every pick over it, whatever the note does
+  after (While held: the gate stays open while the note rings over the level; One shot: each pick plays it through;
+  Latch: one pick opens it, the next closes it). Footswitch and MIDI triggers still work alongside. In waveod Studio
+  too. Older builds skip a Pick modulator and read a picked ADSR without its pick trigger.
+
 ## v0.5.0
 
 A new look on the pedal and in waveod Studio, with colour themes; presets that can be deleted, Auto cab and the

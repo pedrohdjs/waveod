@@ -191,6 +191,11 @@ Not run on the pedal yet.
    sound: even level, MIX for parallel compression. Auto Swell before a delay and a reverb: each note fades in,
    a new pick over a ringing note swells again (Every Note), no pick click before the swell.
 7. waveod Studio › Presets › Controls…: MOD 1-4 show the settings set on the pedal; change one and record it.
+8. PICK on a drive's Gain (40 » 100): the caption's "Last pick" for the softest and hardest picks, Softest and
+   Hardest set to them; soft picks clean up, hard ones saturate, and a note dying away keeps its gain. Fast
+   alternate picking at one level: each pick read (the 6 dB rise and the 30 ms guard are right for a real string).
+   An ADSR with Pick trigger on a pitch shifter (an "auto whammy"): each note bends to the same place; While held
+   lets go when the note dies, and a palm-muted chug does not hold it open.
 
 ## Circuit blocks on the pedal
 

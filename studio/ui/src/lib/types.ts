@@ -441,10 +441,12 @@ export interface CtlParam { index: number; knob: number; name: string; min: numb
 export interface CtlBlock { slot: number; menu: number; name: string; params: CtlParam[] }
 /** a modulator (wvpreset.Preset.mods) */
 export interface ModSettings {
-  type: 'off' | 'lfo' | 'env' | 'seq' | 'adsr'; shape: string; sync: number; rate: number; steps: number; phase: number;
+  type: 'off' | 'lfo' | 'env' | 'seq' | 'adsr' | 'pick'; shape: string; sync: number; rate: number; steps: number; phase: number;
   glide: number; sens: number; attack: number; release: number; step: number[];
   // ADSR (wvpreset.mods): decay / hold ms, sustain 0..100, trig, curves [attack, decay, release] -100..100, retrig
   decay?: number; hold?: number; sustain?: number; trig?: 'hold' | 'latch' | 'shot'; curve?: number[]; retrig?: number;
+  // the picks: an ADSR's pick trigger (pick 1) at thresh dB; PICK: thresh, soft (0 %), hard (100 %) dB, slide ms
+  pick?: number; thresh?: number; soft?: number; hard?: number; slide?: number;
 }
 export interface ControlsData {
   index: number;

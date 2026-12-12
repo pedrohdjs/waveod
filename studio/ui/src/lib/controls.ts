@@ -408,15 +408,18 @@ export function dests(key: number, blocks: CtlBlock[], mods?: ModSettings[] | nu
 
 // ---------------------------------------------------------------------- modulators (docs/modulators.md)
 const labelled = <I extends string>(id: I, key: MsgKey) => ({ id, get label() { return t(key); } });
-const SHORT: Record<ModSettings['type'], string> = { off: '–', lfo: 'LFO', env: 'ENV', seq: 'SEQ', adsr: 'ADSR' };
+const SHORT: Record<ModSettings['type'], string> = { off: '–', lfo: 'LFO', env: 'ENV', seq: 'SEQ', adsr: 'ADSR', pick: 'PICK' };
 export const MOD_TYPES: { id: ModSettings['type']; readonly label: string; short: string }[] = (
-  [['off', 'ctl.mod_off'], ['lfo', 'ctl.mod_lfo'], ['env', 'ctl.mod_env'], ['seq', 'ctl.mod_seq'], ['adsr', 'ctl.mod_adsr']] as const
+  [['off', 'ctl.mod_off'], ['lfo', 'ctl.mod_lfo'], ['env', 'ctl.mod_env'], ['seq', 'ctl.mod_seq'], ['adsr', 'ctl.mod_adsr'],
+   ['pick', 'ctl.mod_pick']] as const
 ).map(([id, key]) => ({ id, short: SHORT[id], get label() { return t(key); } }));     // a getter: the page's language
 /** an ADSR's trigger modes (enum mod_trig) */
 export const MOD_TRIGS: { id: NonNullable<ModSettings['trig']>; readonly label: string }[] = [
   labelled('hold', 'ctl.trig_hold'), labelled('latch', 'ctl.trig_latch'), labelled('shot', 'ctl.trig_shot'),
 ];
 export const ADSR_MS = 10000;
+/** the pick levels' range (thresh, soft, hard), dB (MOD_DB_MIN) */
+export const MOD_DB_MIN = -60;
 export const MOD_SHAPES: { id: string; readonly label: string }[] = [
   labelled('sine', 'ctl.shape_sine'), labelled('triangle', 'ctl.shape_triangle'), labelled('square', 'ctl.shape_square'),
   labelled('saw up', 'ctl.shape_saw_up'), labelled('saw down', 'ctl.shape_saw_down'), labelled('random', 'ctl.shape_random'),
@@ -432,7 +435,13 @@ export function modDefault(type: ModSettings['type']): ModSettings {
   const adsr = type === 'adsr';
   return { type, shape: 'sine', sync: 0, rate: 1, steps: 8, phase: 0, glide: 0, sens: 0, attack: adsr ? 50 : 10,
            release: adsr ? 400 : 200, step: Array.from({ length: MOD_STEPS }, (_, i) => Math.floor(((i % 8) * 100) / 7)),
-           decay: 250, hold: 0, sustain: 60, trig: 'hold', curve: [0, 0, 0], retrig: 0 };
+           decay: 250, hold: 0, sustain: 60, trig: 'hold', curve: [0, 0, 0], retrig: 0,
+           pick: 0, thresh: -40, soft: -30, hard: -10, slide: 10 };
+}
+
+/** the pick settings with the ones a modulator from before them lacks filled in (modDefault's) */
+export function pickOf(m: ModSettings) {
+  return { pick: m.pick ?? 0, thresh: m.thresh ?? -40, soft: m.soft ?? -30, hard: m.hard ?? -10, slide: m.slide ?? 10 };
 }
 
 /** an ADSR's settings with the ones a modulator from before them lacks filled in (modDefault's) */
