@@ -69,6 +69,15 @@ Para usar só o afinador de uma nota, ajuste Settings › `Tuner` › `Six-strin
 Global › Tuner › Six-string view): as seis colunas nunca aparecem, não importa o que você toque. Isso serve para
 instrumentos e afinações para os quais as seis colunas não foram feitas, como uma guitarra de sete cordas.
 
+### Afinando um contrabaixo
+
+O afinador de guitarra lê até 52 Hz, então o mi grave do baixo (41 Hz) não mostra nada. Ajuste Settings › `Tuner` ›
+`Instrument` para `Bass` (ou, no waveod Studio, Global › Tuner › Instrument): o afinador passa a ler uma nota até
+25 Hz, o bastante para o si grave de um baixo de cinco cordas (31 Hz) e para um de quatro cordas afinado em lá. As
+seis colunas nunca aparecem no baixo. As notas abaixo de 43 Hz (o mi, o ré, o dó e o si graves) demoram um pouco mais
+para aparecer, cerca de 75 ms em vez de 50, porque uma nota tão grave precisa de mais tempo para ser medida; todas as
+outras aparecem tão rápido quanto na guitarra.
+
 ### Como abrir o afinador
 
 - Pise em **A** e **B** juntos (como vem de fábrica: uma ação de todos os presets, em todos os modos; veja
@@ -100,5 +109,7 @@ grupos:
 - `Sound while tuning`: `Muted` (como vem de fábrica) silencia as saídas enquanto o afinador está aberto, inclusive a
   bateria e um loop que esteja tocando; `On` deixa você se ouvir enquanto afina.
 - `Tuner view`: `Needle` ou `Strobe` (veja [O strobe](#o-strobe)).
-- `Six-string view`, depois de apertar o **knob MENU**: `On` (como vem de fábrica) ou `Off` (veja
-  [As seis cordas de uma vez](#as-seis-cordas-de-uma-vez)).
+- `Instrument`, depois de apertar o **knob MENU**: `Guitar` (como vem de fábrica) ou `Bass` (veja
+  [Afinando um contrabaixo](#afinando-um-contrabaixo)).
+- `Six-string view`, na mesma página: `On` (como vem de fábrica) ou `Off` (veja
+  [As seis cordas de uma vez](#as-seis-cordas-de-uma-vez)). No baixo, as seis cordas nunca aparecem.

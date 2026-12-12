@@ -11,6 +11,10 @@
  *
  * The strummed reading can be turned off (Settings > Tuner > Six-string view, settings.tuner_mono): the strings are then
  * not analysed at all and the reading is always the one note.
+ *
+ * Bass (Settings > Tuner > Instrument, settings.tuner_bass): the one-note reading only, down to 25 Hz. The input is
+ * halved again to 11.025 kHz and analysed twice per estimate: over the last 81 ms down to 25 Hz, and over the last
+ * 46 ms down to 43 Hz, so only the low E and B take longer to show than a guitar's strings (docs/tuner_bass.md).
  */
 #pragma once
 
@@ -31,8 +35,8 @@ struct tuner_reading {
     } string[TUNER_STRINGS];                /* E2 A2 D3 G3 B3 E4 */
 };
 
-/* strummed: 0 leaves the six strings out (the one-note reading only) */
-void tuner_start(uint16_t a4_hz, int mute, int strummed);
+/* strummed: 0 leaves the six strings out (the one-note reading only); bass: the bass mode (no six strings) */
+void tuner_start(uint16_t a4_hz, int mute, int strummed, int bass);
 void tuner_stop(void);
 int tuner_running(void);
 

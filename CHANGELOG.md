@@ -2,6 +2,15 @@
 
 waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.md)).
 
+## Unreleased
+
+- The tuner reads a bass: Settings › Tuner › Instrument set to Bass (Guitar as the pedal comes) reads one note down
+  to 25 Hz, below a five-string's low B (the guitar's tuner stops at 52 Hz, so a bass's low E showed nothing). Only
+  notes under 43 Hz (the low E and below) take a little longer to show, about 75 ms instead of 50; every other note
+  shows as fast as on the guitar, and the guitar's tuner does not change. The six-string view is left out on a bass.
+  waveod Studio has it in Global › Tuner, as Instrument, when the pedal reports it. See
+  [docs/tuner_bass.md](docs/tuner_bass.md).
+
 ## v0.5.0
 
 A new look on the pedal and in waveod Studio, with colour themes; presets that can be deleted, Auto cab and the
