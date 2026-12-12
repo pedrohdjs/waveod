@@ -1,6 +1,7 @@
 #include "model/tuner.h"
 #include "dsp/pitch.h"
 #include "dsp/polytune.h"
+#include "dsp/halfband.h"
 #include "engine/audio_engine.h"
 #include "platform/time.h"
 #include <string.h>
@@ -11,6 +12,13 @@
 #define HOLD_MS      400
 #define SMOOTH       0.35f                  /* weight of a new estimate while the note holds */
 #define STRUM_EVERY  4                      /* the strummed reading is given every so many estimates (46 ms) */
+#define BASS_N       1024                   /* the bass mode's buffer, at 11.025 kHz (93 ms) */
+
+/* The bass mode's two analyses of the input at 11.025 kHz, both on the newest samples: the long one reaches 25 Hz
+   (below a five-string's low B, 30.9 Hz) and needs 81 ms of the note; the short one stops at 43 Hz and needs 46 ms,
+   as the guitar's, so every note above the low E reads as soon as on the guitar. Both reach 788 Hz. */
+static const struct pitch_cfg bass_long = { PITCH_RATE / 2, 890, 448, 14, 441 };
+static const struct pitch_cfg bass_short = { PITCH_RATE / 2, 512, 256, 14, 255 };
 
 static struct {
     int running;
@@ -25,6 +33,11 @@ static struct {
     struct tuner_view_state view;           /* the strummed / one-note view and its hysteresis */
     int strum_tick;
     int strummed_on;                        /* the six strings are analysed (tuner_start) */
+    int bass;                               /* the bass mode: the input halved again to 11.025 kHz, down to 25 Hz */
+    float low[BASS_N];                      /* its input, oldest first */
+    float hb[HALFBAND_STATE];               /* the 2:1 half-band's state */
+    float even;                             /* a sample waiting for its pair */
+    int has_even;
 } t SDRAM_BSS;
 
 static const char *const names[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
@@ -34,12 +47,13 @@ const char *tuner_note_name(int note)
     return note >= 0 && note < 12 ? names[note] : "-";
 }
 
-void tuner_start(uint16_t a4_hz, int mute, int strummed)
+void tuner_start(uint16_t a4_hz, int mute, int strummed, int bass)
 {
     memset(&t, 0, sizeof t);
     t.a4 = a4_hz ? (float)a4_hz : 440.0f;
     t.running = 1;
-    t.strummed_on = strummed != 0;
+    t.bass = bass != 0;
+    t.strummed_on = strummed != 0 && !t.bass;
     t.shown_midi = -1;
     polytune_init(&t.strings, t.a4);
     engine_set_mute(mute);
@@ -87,12 +101,53 @@ static int analyse_strings(int clear)
     return 1;
 }
 
+static int is_clear(const struct pitch_result *p)
+{
+    return p->hz > 0 && p->clarity >= MIN_CLARITY;
+}
+
+/* The bass mode's estimate: the long analysis when it agrees with the short one (it is the steadier) or when the
+   short one found the octave above (a weak fundamental), the short one when only it is clear (the first 81 ms of a
+   note) or when the two disagree otherwise (a new note, the long window still holding the old one). */
+static void analyse_bass(struct pitch_result *out)
+{
+    struct pitch_result l, s;
+    pitch_detect_cfg(t.low + BASS_N - bass_long.n, &bass_long, &l);
+    pitch_detect_cfg(t.low + BASS_N - bass_short.n, &bass_short, &s);
+    int lc = is_clear(&l), sc = is_clear(&s);
+    if (sc && lc) {
+        float r = s.hz / l.hz;
+        *out = (r > 0.97f && r < 1.03f) || (r > 1.94f && r < 2.06f) ? l : s;
+    } else {
+        *out = sc ? s : l;
+    }
+}
+
+/* the input halved to 11.025 kHz into the bass buffer */
+static void feed_bass(const float *in, int n)
+{
+    float half[HOP / 2 + 1];
+    int m = 0;
+    for (int i = 0; i < n; i++) {
+        if (t.has_even)
+            half[m++] = halfband_pair(t.hb, t.even, in[i]);
+        else
+            t.even = in[i];
+        t.has_even = !t.has_even;
+    }
+    memmove(t.low, t.low + m, sizeof(float) * (BASS_N - m));
+    memcpy(t.low + BASS_N - m, half, sizeof(float) * m);
+}
+
 static int analyse(void)
 {
     struct pitch_result p;
-    pitch_detect(t.buf, &p);
+    if (t.bass)
+        analyse_bass(&p);
+    else
+        pitch_detect(t.buf, &p);
     uint32_t now = time_ms();
-    int clear = p.hz > 0 && p.clarity >= MIN_CLARITY;
+    int clear = is_clear(&p);
     if (t.strummed_on && analyse_strings(clear))
         return 1 | analyse_note(&p, now);
     return analyse_note(&p, now);
@@ -147,8 +202,12 @@ int tuner_poll(void)
             polytune_reset(&t.strings);         /* samples were lost: the frames before them do not go on */
         if (t.strummed_on)
             polytune_feed(&t.strings, in, n);   /* off: the strings cost nothing */
-        memmove(t.buf, t.buf + n, sizeof(float) * (PITCH_N - n));
-        memcpy(t.buf + PITCH_N - n, in, sizeof(float) * n);
+        if (t.bass) {
+            feed_bass(in, n);
+        } else {
+            memmove(t.buf, t.buf + n, sizeof(float) * (PITCH_N - n));
+            memcpy(t.buf + PITCH_N - n, in, sizeof(float) * n);
+        }
         t.fresh += n;
         if (t.fresh >= HOP) {
             t.fresh = 0;
