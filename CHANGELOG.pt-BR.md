@@ -2,6 +2,18 @@
 
 As versões do waveod (versionamento semântico). A versão em inglês, CHANGELOG.md, é a original.
 
+## Unreleased
+
+- Dois jeitos de um modulador seguir a sua palhetada. Um tipo novo de modulador, **Palhetada**, dá a um parâmetro um
+  valor por palhetada: a força dela, de `Mais fraca` (0 %, -30 dB por padrão) a `Mais forte` (100 %, -10 dB), e o
+  valor fica até a próxima palhetada (chegando lá em `Deslize`, 10 ms). Palhetadas abaixo do `Gatilho` (-40 dB) não
+  mudam nada, e a tela mostra o nível da última palhetada, para acertar os dois extremos tocando. O **ADSR** agora
+  também pode ser disparado pela guitarra: `Gatilho palheta` (desligado, ou um nível em dB) toca a curva dele a cada
+  palhetada acima desse nível, faça a nota o que fizer depois (Segurando: o gate fica aberto enquanto a nota
+  soa acima do nível; Disparo único: cada palhetada toca a curva inteira; Trava: uma palhetada abre, a próxima fecha). Os
+  gatilhos de footswitch e MIDI continuam funcionando junto. No waveod Studio também. Versões anteriores ignoram um
+  modulador Palhetada e leem um ADSR com palhetada sem o gatilho de palheta.
+
 ## v0.5.0
 
 Um visual novo na pedaleira e no waveod Studio, com temas de cores; presets que podem ser apagados, Auto cab e o

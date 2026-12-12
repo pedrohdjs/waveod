@@ -427,11 +427,132 @@ static void test_live(void)
     mods_set(&m, routes, 0);
 }
 
+/* ---------------------------------------------------------------- picks */
+
+/* `ms` of a tone at `db` (a block's peak), in blocks of 64; db <= -120: silence. The value at the end. */
+static float play_ms(struct mod_state *s, const struct preset_mod *m, float db, float ms)
+{
+    static float buf[128];
+    float a = db <= -120.0f ? 0.0f : powf(10.0f, db / 20.0f);
+    for (int i = 0; i < 128; i++)
+        buf[i] = (i & 2) ? a : -a;
+    float v = s->value;
+    for (int n = (int)(ms * 44.1f / 64.0f + 0.5f); n > 0; n--)
+        v = mod_step(s, m, buf, 64, 500);
+    return v;
+}
+
+static void test_picks(void)
+{
+    struct preset_mod m;
+    struct mod_state s = { 0 };
+    preset_mod_default(&m, MOD_PICK);                   /* trigger -40, soft -30, hard -10 dB, slide 10 ms */
+    CHECK(m.thresh == -40 && m.soft == -30 && m.hard == -10 && m.slide == 10, "PICK defaults");
+    fresh(&s, &m);
+    CHECK(play_ms(&s, &m, -200, 100) == 0.0f, "PICK: 0 before the first pick");
+    float early = play_ms(&s, &m, -20, 3), v = play_ms(&s, &m, -20, 20);
+    CHECK(early > 0.05f && early < 0.45f && fabsf(v - 0.5f) < 1e-4f && fabsf(s.pick_db + 20.0f) < 0.05f,
+          "PICK: a pick at -20 dB slides to 0.5 in 10 ms (%g after 3 ms, %g after 23 ms, heard %g dB)", early, v,
+          s.pick_db);
+    v = play_ms(&s, &m, -28, 400);                      /* the note dies down: no new pick */
+    CHECK(fabsf(v - 0.5f) < 1e-4f, "PICK: the value stays while the note dies down (%g)", v);
+    v = play_ms(&s, &m, -200, 200);
+    CHECK(fabsf(v - 0.5f) < 1e-4f, "PICK: and in the silence after it (%g)", v);
+    v = play_ms(&s, &m, -12, 30);
+    CHECK(fabsf(v - 0.9f) < 1e-3f, "PICK: a harder pick at -12 dB = %g (want 0.9)", v);
+    play_ms(&s, &m, -200, 200);
+    v = play_ms(&s, &m, -45, 30);
+    CHECK(fabsf(v - 0.9f) < 1e-3f, "PICK: a pick under the trigger (-45 dB) changes nothing (%g)", v);
+    play_ms(&s, &m, -200, 200);
+    v = play_ms(&s, &m, -35, 30);
+    CHECK(v == 0.0f, "PICK: over the trigger but under the softest: 0 (%g)", v);
+    play_ms(&s, &m, -200, 200);
+    v = play_ms(&s, &m, -3, 30);
+    CHECK(v == 1.0f, "PICK: over the hardest: 1 (%g)", v);
+
+    /* a pick on a note that still rings: 6 dB over what it has come down to */
+    play_ms(&s, &m, -200, 200);
+    play_ms(&s, &m, -20, 30);
+    play_ms(&s, &m, -26, 300);
+    v = play_ms(&s, &m, -14, 30);
+    CHECK(fabsf(v - 0.8f) < 1e-3f, "PICK: picked again while the note rings (%g, want 0.8)", v);
+    play_ms(&s, &m, -14, 300);                          /* a steady tone is one pick */
+    v = play_ms(&s, &m, -16, 300);
+    CHECK(fabsf(v - 0.8f) < 1e-3f, "PICK: a steady tone that drops 2 dB is no new pick (%g)", v);
+    m.slide = 0;
+    play_ms(&s, &m, -200, 200);
+    v = play_ms(&s, &m, -25, 1.5f);
+    CHECK(fabsf(v - 0.25f) < 1e-3f, "PICK: slide 0 jumps in the pick's block (%g)", v);
+
+    /* an ADSR picked */
+    preset_mod_default(&m, MOD_ADSR);                   /* 50 / 250 / 60 % / 400 ms, HOLD */
+    m.pick = 1;
+    m.thresh = -40;
+    fresh(&s, &m);
+    play_ms(&s, &m, -50, 200);
+    CHECK(s.stage == MST_IDLE, "ADSR picked: playing under the threshold starts nothing");
+    play_ms(&s, &m, -200, 100);
+    v = play_ms(&s, &m, -20, 25);
+    CHECK(s.stage == MST_ATTACK && v > 0.4f && v < 0.6f, "ADSR picked: a pick starts the attack (%g at 25 ms)", v);
+    v = play_ms(&s, &m, -30, 600);
+    CHECK(s.stage == MST_SUSTAIN && fabsf(v - 0.6f) < 1e-6f, "ADSR picked: held at the sustain while the note rings");
+    play_ms(&s, &m, -50, 300);                          /* under the threshold - 6 dB: the note is over */
+    CHECK(s.stage == MST_RELEASE, "ADSR picked: released when the note dies under the threshold");
+    v = play_ms(&s, &m, -200, 500);
+    CHECK(v == 0.0f && s.stage == MST_IDLE, "ADSR picked: back to rest");
+    play_ms(&s, &m, -20, 300);
+    v = play_ms(&s, &m, -8, 10);                        /* picked again in the decay: a new attack */
+    CHECK(s.stage == MST_ATTACK, "ADSR picked: a new pick on a ringing note attacks again (%g)", v);
+
+    m.trig = MT_SHOT;                                   /* each pick a one shot, however long the note */
+    m.hold = 100;
+    fresh(&s, &m);
+    play_ms(&s, &m, -20, 50 + 250 + 100 + 400 + 30);
+    CHECK(s.stage == MST_IDLE, "ADSR picked, one shot: done while the note still rings");
+    m.trig = MT_LATCH;                                  /* a pick opens it, the next closes it */
+    fresh(&s, &m);
+    play_ms(&s, &m, -20, 400);
+    int open = s.stage == MST_SUSTAIN;
+    play_ms(&s, &m, -200, 300);
+    int still = s.stage == MST_SUSTAIN;
+    play_ms(&s, &m, -20, 50);
+    CHECK(open && still && s.stage == MST_RELEASE, "ADSR picked, latch: the first pick opens, the second closes");
+
+    m.pick = 0;
+    fresh(&s, &m);
+    play_ms(&s, &m, -6, 200);
+    CHECK(s.stage == MST_IDLE, "ADSR without the pick trigger: picks start nothing");
+
+    /* through waveod's format */
+    static struct preset p, q;
+    static uint8_t buf[WVP_MAX];
+    preset_clear(&p, "PICKS");
+    preset_mod_default(&p.mods.m[0], MOD_PICK);
+    p.mods.m[0].thresh = -50, p.mods.m[0].soft = -33, p.mods.m[0].hard = -4, p.mods.m[0].slide = 1234;
+    preset_mod_default(&p.mods.m[2], MOD_ADSR);
+    p.mods.m[2].pick = 1, p.mods.m[2].thresh = -27, p.mods.m[2].retrig = 1;
+    int n = wvp_encode(&p, buf, sizeof buf);
+    int ok = n > 0 && wvp_decode(buf, (unsigned)n, &q) == 0 && memcmp(&p.mods, &q.mods, sizeof p.mods) == 0;
+    CHECK(ok, "PICK and a picked ADSR kept through waveod's format");
+    CHECK(MOD_PICK == 5 && MOD_TYPES == 6, "PICK is type 5 (builds from before it skip it)");
+    for (int at = 4; at + 3 <= n;) {                    /* a picked ADSR as a build from before the pick reads it */
+        unsigned len = (unsigned)buf[at + 1] | (unsigned)buf[at + 2] << 8;
+        if (buf[at] == 12)
+            for (unsigned e = 0; e + 32 <= len; e += 32)
+                if (buf[at + 3 + e] == 2)
+                    CHECK(buf[at + 3 + e + 25] == 1 && buf[at + 3 + e + 26] == 1 &&
+                              (int8_t)buf[at + 3 + e + 27] == -27,
+                          "the pick trigger is in the ADSR's spare bytes (26, 27), after retrig");
+        at += 3 + (int)len;
+    }
+}
+
 void test_mods(void)
 {
     test_shapes();
     test_adsr();
     test_chunk();
+    test_picks();
 }
 
 void test_mods_rig(void)
