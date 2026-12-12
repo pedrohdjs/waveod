@@ -2,6 +2,13 @@
 
 As versões do waveod (versionamento semântico). A versão em inglês, CHANGELOG.md, é a original.
 
+## Unreleased
+
+- Pro EQ, um efeito novo em EQ: a EQ global como um bloco que pode ir em qualquer ponto da cadeia. O mesmo low cut,
+  low shelf, quatro bandas, high shelf, high cut e level, com os mesmos filtros. Um bloco tem 15 knobs, então o Q
+  fica fixo em 0,71 (o padrão da EQ global); os cortes mostram `Off` no extremo e uma banda em 0 dB fica de fora.
+  Ele vem junto com o firmware.
+
 ## v0.5.0
 
 Um visual novo na pedaleira e no waveod Studio, com temas de cores; presets que podem ser apagados, Auto cab e o

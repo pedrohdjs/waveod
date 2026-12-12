@@ -2,6 +2,13 @@
 
 waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.md)).
 
+## Unreleased
+
+- Pro EQ, a new effect in EQ: the global EQ as a block you can put anywhere in the chain. The same low cut, low
+  shelf, four bands, high shelf, high cut and level, with the same filters. A block has 15 knobs, so the Q is fixed
+  at 0.71 (the global EQ's default); the cuts read `Off` at their far end and a band at 0 dB is left out. It comes
+  with the firmware.
+
 ## v0.5.0
 
 A new look on the pedal and in waveod Studio, with colour themes; presets that can be deleted, Auto cab and the
