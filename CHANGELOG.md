@@ -2,6 +2,14 @@
 
 waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.md)).
 
+## Unreleased
+
+- MIDI: an action of a MIDI CC can act `Only at one value`, such as CC 20 with value 5, instead of at every value. One
+  CC number can so choose between many actions: blocks, knobs, scenes, functions, modulators and MIDI messages. The CC's
+  own screen has it as `CC value`, `All` unless you choose one, on the pedal and in waveod Studio (it needs this
+  firmware). The actions made before work as they did; older firmware ignores
+  the new ones, and a preset saved there loses them.
+
 ## v0.6.0
 
 Captures made on the pedal itself, 33 Clone slots and Clone captures at a quarter of the processor time; `Levels`,
