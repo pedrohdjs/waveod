@@ -9,6 +9,10 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   own screen has it as `CC value`, `All` unless you choose one, on the pedal and in waveod Studio (it needs this
   firmware). The actions made before work as they did; older firmware ignores
   the new ones, and a preset saved there loses them.
+- waveod Studio can let Claude and other assistants on your computer read and edit presets, controls and settings, as an
+  MCP server. It is off until you turn it on: `MCP`, in the status bar, has the switch, the address and port, and what
+  the assistant may do (read, edit, or edit and save). Whatever it saves is listed there with `Undo`, which puts back
+  what was on the pedal before. It answers this computer only. See [docs/studio_mcp.md](docs/studio_mcp.md).
 
 ## v0.6.0
 

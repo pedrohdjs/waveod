@@ -390,5 +390,7 @@
   "studio.py.unit_percent": "%",
   "studio.py.update_sending": "Enviando: {section}",
   "studio.py.update_pedal_writing": "El pedal está grabando el firmware",
-  "studio.py.update_same": "El pedal ya tiene este firmware."
+  "studio.py.update_same": "El pedal ya tiene este firmware.",
+  "studio.py.mcp_port_taken": "El puerto {port} está en uso por otro programa. Elige otro.",
+  "studio.py.mcp_port_bad": "El puerto debe ser un número de 1024 a 65535."
 }

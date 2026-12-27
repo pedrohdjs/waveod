@@ -9,6 +9,11 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
   MIDI. A tela do próprio CC tem o ajuste em `CC value`, que é `All` até você escolher um, na pedaleira e no waveod
   Studio (que precisa deste firmware). As ações criadas antes funcionam como antes; um
   firmware mais antigo ignora as novas, e um preset salvo nele as perde.
+- O waveod Studio pode deixar o Claude e outros assistentes do seu computador lerem e editarem presets, controles e
+  configurações, como servidor MCP. Ele fica desligado até você ligar: `MCP`, na barra de status, tem a chave, o
+  endereço e a porta, e o que o assistente pode fazer (ler, editar, ou editar e salvar). Tudo que ele salva aparece ali
+  com `Desfazer`, que traz de volta o que estava no pedal. Ele só responde a este computador. Veja
+  [docs/studio_mcp.md](docs/studio_mcp.md).
 
 ## v0.6.0
 

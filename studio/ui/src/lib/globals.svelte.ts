@@ -164,3 +164,5 @@ class Globals {
 }
 
 export const globals = new Globals();
+// an MCP client may have changed the settings: read again while they show (every other time enter() reads them)
+studio.outside.push(() => { if (studio.screen === 'global') void globals.enter(); });

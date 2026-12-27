@@ -152,7 +152,10 @@ class Studio {
       return;
     }
     const wasOnline = this.online;
+    const seen = this.link?.mcp?.changes ?? 0;
+    const outside = !!this.link?.mcp && !!s.mcp && s.mcp.changes !== seen;
     this.link = s;
+    if (outside && this.online && s.connections === this.loadedFor) void this.changedOutside(s.mcp!.touched.filter(([, n]) => n > seen).map(([i]) => i));
     if (s.phase === 'connected' && s.connections !== this.loadedFor && !this.connecting) {
       this.connecting = true;
       try {
@@ -933,6 +936,18 @@ class Studio {
     await this.refresh(true).catch(() => undefined);
     await this.reloadList().catch(() => undefined);
   }
+
+  /** an MCP client changed something on the pedal: what is stored read again (the chain follows by its own poll) */
+  private async changedOutside(indexes: number[]) {
+    this.epoch++;
+    this.forget(indexes);
+    await this.reloadList().catch(() => undefined);
+    if (this.screen === 'presets') void this.prefetch();
+    void this.loadFavorites();
+    for (const f of this.outside) f();
+  }
+  /** what else reads the pedal again then (the GLOBAL screen: lib/globals.svelte.ts, the controls: lib/ctl.svelte.ts) */
+  outside: (() => void)[] = [];
 
   private forget(indexes: number[] | 'all') {
     if (indexes === 'all') { this.details = {}; return; }

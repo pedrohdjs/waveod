@@ -29,6 +29,9 @@ from waveod_studio import flashmap as FM
 from waveod_studio import i18n as I18N
 from waveod_studio import irs as IRS
 from waveod_studio import level as LV
+from waveod_studio import mcp_history as MH
+from waveod_studio import mcp_server as MCP
+from waveod_studio import mcp_tools as MT
 from waveod_studio import nam as NAM
 from waveod_studio import native as NV
 from waveod_studio import pack as PK
@@ -438,8 +441,14 @@ class Api:
         self._release = None                        # the latest release update_check found (updates.latest)
         self._t3k = None                            # TONE3000's Select flow under way (tone3000.Flow)
         self._t3k_win = None                        # its window
+        self._mcp = None                            # the MCP server while it is on (mcp_server.Server)
+        self._mcp_error = ''                        # why it is not, when it should be
+        self._mcp_lock = threading.Lock()
+        self._mcp_tools = MT.Tools(self, os.path.join(LOG_DIR, 'mcp-history'), os.path.join(LOG_DIR, 'backups'))
         self._set('starting', msg('py.link_emu_starting') if emu else msg('py.link_looking'))
         threading.Thread(target=self._watch, daemon=True).start()
+        if self.prefs().get('mcp') is True:         # left on: on again
+            self._mcp_start()
 
     # ------------------------------------------------------------------ the page's preferences, the language
     def prefs(self):
@@ -614,6 +623,8 @@ class Api:
         m = s['message']
         s['code'] = m[0] if isinstance(m, tuple) else ''     # the message's key: the page tells messages by it
         s['message'] = text(m)
+        s['mcp'] = dict(on=self._mcp is not None, changes=self._mcp_tools.changes,
+                        touched=[[i, n] for i, n in list(self._mcp_tools.touched.items())])
         return s
 
     def retry(self):
@@ -1970,7 +1981,82 @@ class Api:
     def reamp_gain(self, db):
         return self._reamp.gain(db)
 
+    # ------------------------------------------------------------------ the MCP server (mcp_server.py, docs/studio_mcp.md)
+    def _mcp_access(self):
+        a = self.prefs().get('mcpAccess')
+        return a if a in MT.ACCESS else 'save'
+
+    def _mcp_port(self):
+        n = self.prefs().get('mcpPort')
+        return n if isinstance(n, int) and not isinstance(n, bool) and 1024 <= n <= 65535 else MCP.DEFAULT_PORT
+
+    def _mcp_start(self):
+        """listen on the port of the preferences; a port that is taken is said, never swapped for another (the
+        clients are set up with it)"""
+        port = self._mcp_port()
+        srv = MCP.Server(self._mcp_tools, self._mcp_access)
+        try:
+            srv.start(port)
+        except OSError:
+            self._mcp_error = msg('py.mcp_port_taken', port=port)
+            return
+        self._mcp, self._mcp_error = srv, ''
+
+    def _mcp_stop(self):
+        srv, self._mcp = self._mcp, None
+        if srv:
+            srv.stop()
+
+    def mcp_state(self):
+        """the MCP server: dict(on, url, port, access ('read' | 'edit' | 'save'), error)"""
+        srv, port = self._mcp, self._mcp_port()
+        return dict(on=srv is not None, url=srv.url if srv else 'http://%s:%d%s' % (MCP.HOST, port, MCP.PATH), port=port,
+                    access=self._mcp_access(), error=text(self._mcp_error))
+
+    def mcp_set(self, on, port=None, access=None):
+        """turn the MCP server on or off, on another port or with another access; kept for the next run"""
+        ch = dict(mcp=bool(on))
+        if port is not None:
+            if isinstance(port, bool) or int(port) != port or not 1024 <= port <= 65535:
+                raise RuntimeError(tr('py.mcp_port_bad'))
+            ch['mcpPort'] = int(port)
+        if access is not None:
+            if access not in MT.ACCESS:
+                raise ValueError(access)
+            ch['mcpAccess'] = access
+        with self._mcp_lock:
+            self.set_prefs(ch)
+            self._mcp_error = ''
+            if self._mcp and (not on or self._mcp.port != self._mcp_port()):
+                self._mcp_stop()
+            if on and not self._mcp:
+                self._mcp_start()
+        return self.mcp_state()
+
+    def mcp_history(self, limit=50):
+        """what the MCP server wrote, the newest first (mcp_history.History.list)"""
+        return self._mcp_tools.history().list(int(limit))
+
+    def mcp_rollback(self, id_, force=False, discard=False):
+        """one of its writes undone: dict(done) or dict(ask='conflict' | 'unsaved'), what the page asks the user about
+        before calling again with force / discard"""
+        class Unsaved(RuntimeError):
+            pass
+
+        def guard(p, indexes):
+            i = p.info()
+            if i['modified'] and i['active'] in indexes and not discard:
+                raise Unsaved()
+        try:
+            self._call(lambda p: self._mcp_tools.undo(p, str(id_), bool(force), guard))
+        except MH.Conflict:
+            return dict(done=False, ask='conflict')
+        except Unsaved:
+            return dict(done=False, ask='unsaved')
+        return dict(done=True, ask=None)
+
     def _close(self):
+        self._mcp_stop()
         self.t3k_cancel()                           # its window would keep the process alive
         self._reamp.close()
         self._capture.close()

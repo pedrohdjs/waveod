@@ -5,6 +5,7 @@
   import { t, type MsgKey } from '../lib/i18n.svelte';
   import { studio } from '../lib/store.svelte';
   import { reamp } from '../lib/reamp.svelte';
+  import { mcp } from '../lib/mcp.svelte';
   import { meters, METERS_PROTOCOL } from '../lib/meters.svelte';
   import Icon from './Icon.svelte';
 
@@ -78,7 +79,11 @@
       {/if}
     </span>
   {/if}
-  <button class="reamp" class:on={reamp.playing} class:open={reamp.open} onclick={() => reamp.toggle()}
+  <button class="tool first" class:on={l?.mcp?.on} class:open={mcp.open} onclick={() => { reamp.open = false; mcp.toggle(); }}
+          aria-expanded={mcp.open} title={t('mcp.button_title')}>
+    <Icon name="link" size={13} stroke={2.2} /> MCP
+  </button>
+  <button class="tool" class:on={reamp.playing} class:open={reamp.open} onclick={() => { mcp.open = false; reamp.toggle(); }}
           aria-expanded={reamp.open} title={t('reamp.button_title')}>
     <Icon name={reamp.playing ? 'play' : 'loop'} size={13} stroke={2.2} />
     {t('reamp.button')}
@@ -108,7 +113,7 @@
   .look .dot { background: var(--accent); animation: blink 1.2s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: 0.25; } }
   @media (prefers-reduced-motion: reduce) { .look .dot { animation: none; } }
-  .meters { gap: 22px; }
+  .meters { flex: 0 1 auto; min-width: 0; gap: 22px; overflow: hidden; }   /* a narrow window: the buttons stay */
   .meter { display: flex; align-items: center; gap: 6px; }
   .lbl { color: var(--quiet); }
   .segs { display: flex; gap: 1px; }
@@ -125,11 +130,12 @@
   .sep { color: var(--faint); }
   .val.amber { color: var(--accent); }
   .val.red { color: var(--error); }
-  .reamp {
-    display: flex; align-items: center; gap: 6px; height: 24px; margin-left: auto; padding: 0 10px; border-radius: 12px;
+  .tool {
+    display: flex; flex: none; align-items: center; gap: 6px; height: 24px; margin-left: -14px; padding: 0 10px; border-radius: 12px;
     font: 500 13px/1 var(--f-display); color: var(--second);
   }
-  .reamp:hover, .reamp.open { background: var(--surface); color: var(--primary); }
-  .reamp.on { color: var(--accent); }
+  .tool.first { margin-left: auto; }
+  .tool:hover, .tool.open { background: var(--surface); color: var(--primary); }
+  .tool.on { color: var(--accent); }
   .what { max-width: 220px; overflow: hidden; text-overflow: ellipsis; color: var(--quiet); }
 </style>

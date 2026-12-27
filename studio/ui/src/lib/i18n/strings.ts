@@ -427,6 +427,8 @@ export type MsgKey =
   | 'py.update_sending'
   | 'py.update_pedal_writing'
   | 'py.update_same'
+  | 'py.mcp_port_taken'
+  | 'py.mcp_port_bad'
   | 'common.cancel'
   | 'common.writing'
   | 'common.remove'
@@ -1636,6 +1638,43 @@ export type MsgKey =
   | 'top.theme_midnight'
   | 'top.theme_carbon'
   | 'top.theme_light'
+  | 'mcp.button_title'
+  | 'mcp.title'
+  | 'mcp.close'
+  | 'mcp.enable'
+  | 'mcp.hint'
+  | 'mcp.address'
+  | 'mcp.port'
+  | 'mcp.claude_code'
+  | 'mcp.copy'
+  | 'mcp.copied'
+  | 'mcp.access'
+  | 'mcp.access_read'
+  | 'mcp.access_edit'
+  | 'mcp.access_save'
+  | 'mcp.access_read_hint'
+  | 'mcp.access_edit_hint'
+  | 'mcp.access_save_hint'
+  | 'mcp.history'
+  | 'mcp.history_empty'
+  | 'mcp.undo'
+  | 'mcp.undone'
+  | 'mcp.undone_toast'
+  | 'mcp.is_undo'
+  | 'mcp.failed'
+  | 'mcp.more'
+  | 'mcp.kind_preset'
+  | 'mcp.kind_setting'
+  | 'mcp.kind_eq'
+  | 'mcp.kind_eq_name'
+  | 'mcp.kind_global'
+  | 'mcp.kind_favorite'
+  | 'mcp.kind_drum'
+  | 'mcp.conflict_title'
+  | 'mcp.conflict_text'
+  | 'mcp.unsaved_title'
+  | 'mcp.unsaved_text'
+  | 'mcp.keep'
   | 'global.sub'
   | 'global.sending'
   | 'global.go_pedal'
@@ -2411,6 +2450,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.update_sending": "Sending: {section}",
     "py.update_pedal_writing": "The pedal is writing the firmware",
     "py.update_same": "The pedal already has this firmware.",
+    "py.mcp_port_taken": "Port {port} is in use by another program. Choose another one.",
+    "py.mcp_port_bad": "The port must be a number from 1024 to 65535.",
     "common.cancel": "Cancel",
     "common.writing": "Writing…",
     "common.remove": "Remove",
@@ -3620,6 +3661,43 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "top.theme_midnight": "Midnight",
     "top.theme_carbon": "Carbon",
     "top.theme_light": "Light",
+    "mcp.button_title": "MCP server: let Claude and other assistants use the Studio",
+    "mcp.title": "Assistant access",
+    "mcp.close": "Close",
+    "mcp.enable": "MCP server on",
+    "mcp.hint": "Only programs on this computer can connect, without a password. While it is on, any of them can use it.",
+    "mcp.address": "Address",
+    "mcp.port": "Port",
+    "mcp.claude_code": "To add it to Claude Code",
+    "mcp.copy": "Copy",
+    "mcp.copied": "Copied",
+    "mcp.access": "What it may do",
+    "mcp.access_read": "Read",
+    "mcp.access_edit": "Edit",
+    "mcp.access_save": "Edit and save",
+    "mcp.access_read_hint": "Looks at presets and settings, changes nothing.",
+    "mcp.access_edit_hint": "Also edits the preset that plays, without saving it.",
+    "mcp.access_save_hint": "Also saves presets and settings. Every save can be undone below.",
+    "mcp.history": "Saved by assistants",
+    "mcp.history_empty": "Nothing saved yet.",
+    "mcp.undo": "Undo",
+    "mcp.undone": "Undone",
+    "mcp.undone_toast": "The previous state is back on the pedal",
+    "mcp.is_undo": "undo",
+    "mcp.failed": "interrupted",
+    "mcp.more": "and {n} more",
+    "mcp.kind_preset": "Preset",
+    "mcp.kind_setting": "Setting",
+    "mcp.kind_eq": "Global EQ",
+    "mcp.kind_eq_name": "EQ profile name",
+    "mcp.kind_global": "Global controls",
+    "mcp.kind_favorite": "Favorite",
+    "mcp.kind_drum": "Drum pattern",
+    "mcp.conflict_title": "Undo anyway?",
+    "mcp.conflict_text": "This changed again on the pedal after the assistant saved it. Undoing brings back the state from before the assistant and drops the newer one.",
+    "mcp.unsaved_title": "Drop the unsaved edits?",
+    "mcp.unsaved_text": "Undoing loads the preset that plays again, and its unsaved edits would be lost.",
+    "mcp.keep": "Cancel",
     "global.sub": "The pedal's own settings, the same in every preset",
     "global.sending": "sending…",
     "global.go_pedal": "Go to the Pedal tab",
@@ -4394,6 +4472,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.update_sending": "Enviando: {section}",
     "py.update_pedal_writing": "O pedal está gravando o firmware",
     "py.update_same": "O pedal já tem este firmware.",
+    "py.mcp_port_taken": "A porta {port} está em uso por outro programa. Escolha outra.",
+    "py.mcp_port_bad": "A porta deve ser um número de 1024 a 65535.",
     "common.cancel": "Cancelar",
     "common.writing": "Gravando…",
     "common.remove": "Remover",
@@ -5603,6 +5683,43 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "top.theme_midnight": "Meia-noite",
     "top.theme_carbon": "Carbono",
     "top.theme_light": "Claro",
+    "mcp.button_title": "Servidor MCP: deixe o Claude e outros assistentes usarem o Studio",
+    "mcp.title": "Acesso de assistentes",
+    "mcp.close": "Fechar",
+    "mcp.enable": "Servidor MCP ligado",
+    "mcp.hint": "Só programas deste computador conseguem conectar, sem senha. Enquanto estiver ligado, qualquer um deles pode usar.",
+    "mcp.address": "Endereço",
+    "mcp.port": "Porta",
+    "mcp.claude_code": "Para adicionar ao Claude Code",
+    "mcp.copy": "Copiar",
+    "mcp.copied": "Copiado",
+    "mcp.access": "O que ele pode fazer",
+    "mcp.access_read": "Ler",
+    "mcp.access_edit": "Editar",
+    "mcp.access_save": "Editar e salvar",
+    "mcp.access_read_hint": "Vê presets e configurações, sem mudar nada.",
+    "mcp.access_edit_hint": "Também edita o preset que está tocando, sem salvar.",
+    "mcp.access_save_hint": "Também salva presets e configurações. Tudo que ele salvar pode ser desfeito abaixo.",
+    "mcp.history": "Salvo por assistentes",
+    "mcp.history_empty": "Nada salvo ainda.",
+    "mcp.undo": "Desfazer",
+    "mcp.undone": "Desfeito",
+    "mcp.undone_toast": "O estado anterior voltou para o pedal",
+    "mcp.is_undo": "desfazer",
+    "mcp.failed": "interrompido",
+    "mcp.more": "e mais {n}",
+    "mcp.kind_preset": "Preset",
+    "mcp.kind_setting": "Configuração",
+    "mcp.kind_eq": "EQ global",
+    "mcp.kind_eq_name": "Nome do perfil de EQ",
+    "mcp.kind_global": "Controles globais",
+    "mcp.kind_favorite": "Favorito",
+    "mcp.kind_drum": "Ritmo",
+    "mcp.conflict_title": "Desfazer mesmo assim?",
+    "mcp.conflict_text": "Isso mudou de novo no pedal depois que o assistente salvou. Desfazer traz de volta o estado de antes do assistente e descarta o mais novo.",
+    "mcp.unsaved_title": "Descartar as edições não salvas?",
+    "mcp.unsaved_text": "Desfazer recarrega o preset que está tocando, e as edições não salvas dele seriam perdidas.",
+    "mcp.keep": "Cancelar",
     "global.sub": "Os ajustes do próprio pedal, os mesmos em todos os presets",
     "global.sending": "enviando…",
     "global.go_pedal": "Ir à aba Pedal",
@@ -6377,6 +6494,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.update_sending": "Enviando: {section}",
     "py.update_pedal_writing": "El pedal está grabando el firmware",
     "py.update_same": "El pedal ya tiene este firmware.",
+    "py.mcp_port_taken": "El puerto {port} está en uso por otro programa. Elige otro.",
+    "py.mcp_port_bad": "El puerto debe ser un número de 1024 a 65535.",
     "common.cancel": "Cancelar",
     "common.writing": "Escribiendo…",
     "common.remove": "Quitar",
@@ -7586,6 +7705,43 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "top.theme_midnight": "Medianoche",
     "top.theme_carbon": "Carbono",
     "top.theme_light": "Claro",
+    "mcp.button_title": "Servidor MCP: deja que Claude y otros asistentes usen el Studio",
+    "mcp.title": "Acceso de asistentes",
+    "mcp.close": "Cerrar",
+    "mcp.enable": "Servidor MCP activado",
+    "mcp.hint": "Solo los programas de este ordenador pueden conectarse, sin contraseña. Mientras esté activado, cualquiera de ellos puede usarlo.",
+    "mcp.address": "Dirección",
+    "mcp.port": "Puerto",
+    "mcp.claude_code": "Para añadirlo a Claude Code",
+    "mcp.copy": "Copiar",
+    "mcp.copied": "Copiado",
+    "mcp.access": "Qué puede hacer",
+    "mcp.access_read": "Leer",
+    "mcp.access_edit": "Editar",
+    "mcp.access_save": "Editar y guardar",
+    "mcp.access_read_hint": "Ve presets y ajustes, sin cambiar nada.",
+    "mcp.access_edit_hint": "También edita el preset que suena, sin guardarlo.",
+    "mcp.access_save_hint": "También guarda presets y ajustes. Todo lo que guarde se puede deshacer abajo.",
+    "mcp.history": "Guardado por asistentes",
+    "mcp.history_empty": "Nada guardado todavía.",
+    "mcp.undo": "Deshacer",
+    "mcp.undone": "Deshecho",
+    "mcp.undone_toast": "El estado anterior volvió al pedal",
+    "mcp.is_undo": "deshacer",
+    "mcp.failed": "interrumpido",
+    "mcp.more": "y {n} más",
+    "mcp.kind_preset": "Preset",
+    "mcp.kind_setting": "Ajuste",
+    "mcp.kind_eq": "EQ global",
+    "mcp.kind_eq_name": "Nombre del perfil de EQ",
+    "mcp.kind_global": "Controles globales",
+    "mcp.kind_favorite": "Favorito",
+    "mcp.kind_drum": "Ritmo",
+    "mcp.conflict_title": "¿Deshacer de todos modos?",
+    "mcp.conflict_text": "Esto volvió a cambiar en el pedal después de que el asistente lo guardara. Deshacer recupera el estado anterior al asistente y descarta el más nuevo.",
+    "mcp.unsaved_title": "¿Descartar los cambios sin guardar?",
+    "mcp.unsaved_text": "Deshacer vuelve a cargar el preset que suena, y sus cambios sin guardar se perderían.",
+    "mcp.keep": "Cancelar",
     "global.sub": "Los ajustes del propio pedal, los mismos en todos los presets",
     "global.sending": "enviando…",
     "global.go_pedal": "Ir a la pestaña Pedal",
@@ -8360,6 +8516,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.update_sending": "Senden: {section}",
     "py.update_pedal_writing": "Das Pedal schreibt die Firmware",
     "py.update_same": "Das Pedal hat diese Firmware bereits.",
+    "py.mcp_port_taken": "Port {port} wird von einem anderen Programm benutzt. Wähle einen anderen.",
+    "py.mcp_port_bad": "Der Port muss eine Zahl von 1024 bis 65535 sein.",
     "common.cancel": "Abbrechen",
     "common.writing": "Wird geschrieben…",
     "common.remove": "Entfernen",
@@ -9569,6 +9727,43 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "top.theme_midnight": "Mitternacht",
     "top.theme_carbon": "Carbon",
     "top.theme_light": "Hell",
+    "mcp.button_title": "MCP-Server: Claude und andere Assistenten das Studio nutzen lassen",
+    "mcp.title": "Zugriff für Assistenten",
+    "mcp.close": "Schließen",
+    "mcp.enable": "MCP-Server an",
+    "mcp.hint": "Nur Programme auf diesem Computer können sich verbinden, ohne Passwort. Solange er an ist, kann ihn jedes davon nutzen.",
+    "mcp.address": "Adresse",
+    "mcp.port": "Port",
+    "mcp.claude_code": "Zu Claude Code hinzufügen",
+    "mcp.copy": "Kopieren",
+    "mcp.copied": "Kopiert",
+    "mcp.access": "Was er darf",
+    "mcp.access_read": "Lesen",
+    "mcp.access_edit": "Bearbeiten",
+    "mcp.access_save": "Bearbeiten und speichern",
+    "mcp.access_read_hint": "Sieht Presets und Einstellungen, ändert nichts.",
+    "mcp.access_edit_hint": "Bearbeitet auch das spielende Preset, ohne es zu speichern.",
+    "mcp.access_save_hint": "Speichert auch Presets und Einstellungen. Jedes Speichern lässt sich unten rückgängig machen.",
+    "mcp.history": "Von Assistenten gespeichert",
+    "mcp.history_empty": "Noch nichts gespeichert.",
+    "mcp.undo": "Rückgängig",
+    "mcp.undone": "Rückgängig gemacht",
+    "mcp.undone_toast": "Der vorherige Stand ist wieder auf dem Pedal",
+    "mcp.is_undo": "rückgängig",
+    "mcp.failed": "unterbrochen",
+    "mcp.more": "und {n} weitere",
+    "mcp.kind_preset": "Preset",
+    "mcp.kind_setting": "Einstellung",
+    "mcp.kind_eq": "Globaler EQ",
+    "mcp.kind_eq_name": "Name des EQ-Profils",
+    "mcp.kind_global": "Globale Bedienung",
+    "mcp.kind_favorite": "Favorit",
+    "mcp.kind_drum": "Rhythmus",
+    "mcp.conflict_title": "Trotzdem rückgängig machen?",
+    "mcp.conflict_text": "Das hat sich auf dem Pedal nach dem Speichern durch den Assistenten erneut geändert. Rückgängig bringt den Stand von vor dem Assistenten zurück und verwirft den neueren.",
+    "mcp.unsaved_title": "Ungespeicherte Änderungen verwerfen?",
+    "mcp.unsaved_text": "Rückgängig lädt das spielende Preset neu, seine ungespeicherten Änderungen gingen verloren.",
+    "mcp.keep": "Abbrechen",
     "global.sub": "Die Einstellungen des Pedals selbst, in jedem Preset gleich",
     "global.sending": "wird gesendet…",
     "global.go_pedal": "Zum Tab Pedal",
@@ -10343,6 +10538,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.update_sending": "Invio: {section}",
     "py.update_pedal_writing": "Il pedale sta scrivendo il firmware",
     "py.update_same": "Il pedale ha già questo firmware.",
+    "py.mcp_port_taken": "La porta {port} è usata da un altro programma. Scegline un'altra.",
+    "py.mcp_port_bad": "La porta deve essere un numero da 1024 a 65535.",
     "common.cancel": "Annulla",
     "common.writing": "Scrittura…",
     "common.remove": "Rimuovi",
@@ -11552,6 +11749,43 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "top.theme_midnight": "Mezzanotte",
     "top.theme_carbon": "Carbonio",
     "top.theme_light": "Chiaro",
+    "mcp.button_title": "Server MCP: lascia usare lo Studio a Claude e ad altri assistenti",
+    "mcp.title": "Accesso degli assistenti",
+    "mcp.close": "Chiudi",
+    "mcp.enable": "Server MCP attivo",
+    "mcp.hint": "Solo i programmi di questo computer possono collegarsi, senza password. Finché è attivo, ognuno di essi può usarlo.",
+    "mcp.address": "Indirizzo",
+    "mcp.port": "Porta",
+    "mcp.claude_code": "Per aggiungerlo a Claude Code",
+    "mcp.copy": "Copia",
+    "mcp.copied": "Copiato",
+    "mcp.access": "Che cosa può fare",
+    "mcp.access_read": "Leggere",
+    "mcp.access_edit": "Modificare",
+    "mcp.access_save": "Modificare e salvare",
+    "mcp.access_read_hint": "Vede preset e impostazioni, senza cambiare nulla.",
+    "mcp.access_edit_hint": "Modifica anche il preset in uso, senza salvarlo.",
+    "mcp.access_save_hint": "Salva anche preset e impostazioni. Ogni salvataggio si può annullare qui sotto.",
+    "mcp.history": "Salvato dagli assistenti",
+    "mcp.history_empty": "Ancora nulla di salvato.",
+    "mcp.undo": "Annulla",
+    "mcp.undone": "Annullato",
+    "mcp.undone_toast": "Lo stato precedente è tornato sul pedale",
+    "mcp.is_undo": "annullamento",
+    "mcp.failed": "interrotto",
+    "mcp.more": "e altri {n}",
+    "mcp.kind_preset": "Preset",
+    "mcp.kind_setting": "Impostazione",
+    "mcp.kind_eq": "EQ globale",
+    "mcp.kind_eq_name": "Nome del profilo EQ",
+    "mcp.kind_global": "Controlli globali",
+    "mcp.kind_favorite": "Preferito",
+    "mcp.kind_drum": "Ritmo",
+    "mcp.conflict_title": "Annullare comunque?",
+    "mcp.conflict_text": "Questo è cambiato di nuovo sul pedale dopo il salvataggio dell'assistente. Annullando torna lo stato di prima dell'assistente e si perde quello più recente.",
+    "mcp.unsaved_title": "Scartare le modifiche non salvate?",
+    "mcp.unsaved_text": "Annullando si ricarica il preset in uso, e le sue modifiche non salvate andrebbero perse.",
+    "mcp.keep": "Annulla",
     "global.sub": "Le impostazioni del pedale stesso, uguali in ogni preset",
     "global.sending": "invio…",
     "global.go_pedal": "Vai alla scheda Pedale",

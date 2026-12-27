@@ -390,5 +390,7 @@
   "studio.py.unit_percent": "%",
   "studio.py.update_sending": "Senden: {section}",
   "studio.py.update_pedal_writing": "Das Pedal schreibt die Firmware",
-  "studio.py.update_same": "Das Pedal hat diese Firmware bereits."
+  "studio.py.update_same": "Das Pedal hat diese Firmware bereits.",
+  "studio.py.mcp_port_taken": "Port {port} wird von einem anderen Programm benutzt. Wähle einen anderen.",
+  "studio.py.mcp_port_bad": "Der Port muss eine Zahl von 1024 bis 65535 sein."
 }
