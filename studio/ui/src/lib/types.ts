@@ -418,7 +418,30 @@ export interface LinkStatus {
   name: string;
   version: string;
   protocol: number;
+  /** the MCP server: on, how many times it changed something stored, and per stored preset it wrote the count then */
+  mcp?: { on: boolean; changes: number; touched: [number, number][] };
 }
+
+// the MCP server (waveod_studio/mcp_server.py): other programs of this computer using the Studio
+export type McpAccess = 'read' | 'edit' | 'save';
+export interface McpState {
+  on: boolean;
+  url: string;
+  port: number;
+  access: McpAccess;
+  error: string;        // why it is not on when it should be
+}
+/** a write it made (mcp_history.py), the newest first */
+export interface McpChange {
+  id: string;
+  time: string;         // local, ISO
+  status: 'done' | 'failed' | 'pending';
+  items: { kind: 'preset' | 'setting' | 'eq' | 'eq_name' | 'global' | 'favorite' | 'drum'; label: string }[];
+  rollback_of: string | null;
+  rolled_back_by: string | null;
+}
+/** ask: what to ask the user about before undoing with force / discard */
+export interface McpUndone { done: boolean; ask: 'conflict' | 'unsaved' | null }
 
 export interface Hello {
   connected: boolean;

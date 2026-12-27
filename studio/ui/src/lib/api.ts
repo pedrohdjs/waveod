@@ -5,7 +5,7 @@
 import type {
   CloneSlot, ControlsData, CtlTable, DumpDone, EqProfiles, FirmwareFile, IrFile, IrSlot, SettingChanges, SettingsReply, ModSettings, NamFile, UpdateDone,
   BackupInfo, CatalogItem, DrumPattern, DrumState, EditResult, FxLibrary, FxModule, Hello, Latency, LinkStatus, MidiPreview, ModulePick, PedalInfo, Param, PresetDetail, PresetEntry,
-  PresetFile, Progress, Rig, Profile, ExportDone, PackChoice, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, Meters,
+  PresetFile, Progress, Rig, Profile, ExportDone, PackChoice, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, McpAccess, McpChange, McpState, McpUndone, Meters,
   ClipModel, Favorite, LevelPlan, LevelResult, LevelUndo, Release, WvlibList, T3kKind, T3kState, CompareResult, Levels,
 } from './types';
 
@@ -137,6 +137,10 @@ export interface Backend {
   reampSeek(pos: number): Promise<ReampState>;
   reampRegion(start: number, end: number): Promise<ReampInfo>;
   reampGain(db: number): Promise<ReampState>;
+  mcpState(): Promise<McpState>;
+  mcpSet(on: boolean, port?: number, access?: McpAccess): Promise<McpState>;
+  mcpHistory(limit?: number): Promise<McpChange[]>;
+  mcpRollback(id: string, force?: boolean, discard?: boolean): Promise<McpUndone>;
   // preset volume levelling (level.py): measured with the re-amp loop, then written
   levelPlan(count: number): Promise<LevelPlan>;
   levelMeasure(indices: number[], discard: boolean): Promise<LevelResult>;
@@ -251,6 +255,10 @@ interface PyApi {
   reamp_seek(pos: number): Promise<ReampState>;
   reamp_region(start: number, end: number): Promise<ReampInfo>;
   reamp_gain(db: number): Promise<ReampState>;
+  mcp_state(): Promise<McpState>;
+  mcp_set(on: boolean, port: number | null, access: McpAccess | null): Promise<McpState>;
+  mcp_history(limit: number): Promise<McpChange[]>;
+  mcp_rollback(id: string, force: boolean, discard: boolean): Promise<McpUndone>;
   level_plan(count: number): Promise<LevelPlan>;
   level_measure(indices: number[], discard: boolean): Promise<LevelResult>;
   level_apply(changes: { index: number; volume: number }[], discard: boolean): Promise<number>;
@@ -385,6 +393,10 @@ class PyBackend implements Backend {
   reampSeek(pos: number) { return this.api.reamp_seek(pos); }
   reampRegion(start: number, end: number) { return this.api.reamp_region(start, end); }
   reampGain(db: number) { return this.api.reamp_gain(db); }
+  mcpState() { return this.api.mcp_state(); }
+  mcpSet(on: boolean, port?: number, access?: McpAccess) { return this.api.mcp_set(on, port ?? null, access ?? null); }
+  mcpHistory(limit = 50) { return this.api.mcp_history(limit); }
+  mcpRollback(id: string, force = false, discard = false) { return this.api.mcp_rollback(id, force, discard); }
   levelPlan(count: number) { return this.api.level_plan(count); }
   levelMeasure(indices: number[], discard: boolean) { return this.api.level_measure(indices, discard); }
   levelApply(changes: { index: number; volume: number }[], discard: boolean) { return this.api.level_apply(changes, discard); }

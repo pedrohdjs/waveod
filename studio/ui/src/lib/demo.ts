@@ -14,7 +14,7 @@ import { knobOnly, profileName } from './globalset';
 import type {
   CloneSlot, ControlsData, CtlBlock, CtlParam, CtlTable, DumpDone, EqProfiles, FirmwareFile, FlashArea, IrFile, IrSlot, SettingChanges, SettingsReply, ModSettings, NamFile, UpdateDone,
   BackupInfo, Block, CatalogItem, DrumPattern, DrumState, EditResult, FxLibrary, FxModule, Hello, Latency, LinkStatus, MidiPreview, ModulePick, Param, PedalInfo, PresetDetail,
-  PresetEntry, PresetFile, Progress, Rig, Profile, ExportDone, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, Meters,
+  PresetEntry, PresetFile, Progress, Rig, Profile, ExportDone, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, McpAccess, McpChange, McpState, McpUndone, Meters,
   Favorite, Release, WvlibItem, WvlibList, T3kKind, T3kState, CompareResult, ModNow, Levels, LevelsCol,
 } from './types';
 import data from './demo.json';
@@ -1441,6 +1441,28 @@ export class DemoBackend implements Backend {
   async reampGain(db: number) {
     this.ra.gain = Math.min(12, Math.max(-30, db));
     return this.reampState();
+  }
+
+  // ---------------------------------------------------------------- the MCP server (nothing listens; two made-up writes)
+  private mcp: McpState = { on: false, url: 'http://127.0.0.1:42110/mcp', port: 42110, access: 'save', error: '' };
+  private mcpLog: McpChange[] = [
+    { id: '2', time: '2026-01-10T21:14:05', status: 'done', rollback_of: null, rolled_back_by: null,
+      items: [{ kind: 'setting', label: 'brightness' }, { kind: 'eq', label: '' }] },
+    { id: '1', time: '2026-01-10T21:02:40', status: 'done', rollback_of: null, rolled_back_by: null,
+      items: [{ kind: 'preset', label: '01B · CLEAN' }] },
+  ];
+
+  async mcpState() { return { ...this.mcp }; }
+  async mcpSet(on: boolean, port?: number, access?: McpAccess) {
+    const p = port ?? this.mcp.port;
+    this.mcp = { on, port: p, url: `http://127.0.0.1:${p}/mcp`, access: access ?? this.mcp.access, error: '' };
+    return { ...this.mcp };
+  }
+  async mcpHistory() { return this.mcpLog.map((c) => ({ ...c })); }
+  async mcpRollback(id: string): Promise<McpUndone> {
+    const c = this.mcpLog.find((x) => x.id === id);
+    if (c) c.rolled_back_by = 'done';
+    return { done: true, ask: null };
   }
 
   // ---------------------------------------------------------------- preset volume levelling (made-up loudness)

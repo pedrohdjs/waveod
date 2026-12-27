@@ -130,6 +130,16 @@ class Ctl {
     }
   }
 
+  /** an MCP client changed something: an editor without changes of its own reads its table again, on the same key */
+  async outside() {
+    const o = this.open;
+    if (!o || this.dirty || this.loading || this.busy) return;
+    const { key, mode } = this;
+    if (o.kind === 'global') await this.openGlobal();
+    else await this.openPreset(o.index, o.from);
+    if (this.open) Object.assign(this, { key, mode });
+  }
+
   private reset(o: CtlOpen) {
     this.open = o;
     this.table = { links: [], colour: [0, 0, 0, 0, 0, 0], label: ['', '', '', '', '', ''], keymode: [0, 0, 0, 0, 0, 0],
@@ -792,3 +802,4 @@ class Ctl {
 }
 
 export const ctl = new Ctl();
+studio.outside.push(() => void ctl.outside());

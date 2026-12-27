@@ -78,6 +78,7 @@ latency [L|R|SEND|AUX|PRESET]`.
 | `waveod_studio/webapp.py` | the new interface's window (pywebview) and the calls its page makes |
 | `waveod_studio/reamp.py` | re-amping: a sound file looped into the chain on the pedal's USB playback 3 (sounddevice) |
 | `waveod_studio/level.py` | preset volume levelling: the chain's output read back over USB, BS.1770 loudness, the volumes |
+| `waveod_studio/mcp_server.py`, `mcp_tools.py`, `mcp_history.py` | the optional MCP server on 127.0.0.1: the transport, the tools, the rollback of every write (`../docs/studio_mcp.md`) |
 | `ui/` | the new interface (Svelte 5 + TypeScript + Vite), built into `waveod_studio/web/` |
 | `PRODUCT.md`, `DESIGN.md` | who the app is for and its visual system (the pedal's palette and icons) |
 | `tests/test_emulator.py` | every protocol operation against the firmware in the emulator |
@@ -85,6 +86,7 @@ latency [L|R|SEND|AUX|PRESET]`.
 | `tests/test_irs.py` | WAV conversion and the user IR file system (no pedal) |
 | `tests/test_reamp.py` | re-amping: the loop the audio callback plays, its part, gain and fades, kept between runs (no pedal) |
 | `tests/test_level.py` | levelling: K-weighting and gated loudness against BS.1770, a run against a pretend pedal, apply / undo |
+| `tests/test_mcp.py` | the MCP server: transport, safeguards and rollbacks on a fake pedal, and with `FW.bin` against the emulator |
 | `tests/test_flash_web.py` | flash dumps and their summary against a fake pedal (no USB) |
 
 ## The new interface (`--web`)
