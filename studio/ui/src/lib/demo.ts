@@ -14,7 +14,7 @@ import { knobOnly, profileName } from './globalset';
 import type {
   CloneSlot, ControlsData, CtlBlock, CtlParam, CtlTable, DumpDone, EqProfiles, FirmwareFile, FlashArea, IrFile, IrSlot, SettingChanges, SettingsReply, ModSettings, NamFile, UpdateDone,
   BackupInfo, Block, CatalogItem, DrumPattern, DrumState, EditResult, FxLibrary, FxModule, Hello, Latency, LinkStatus, MidiPreview, ModulePick, Param, PedalInfo, PresetDetail,
-  PresetEntry, PresetFile, Progress, Rig, Profile, ExportDone, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, Meters,
+  PresetEntry, PresetFile, Progress, Rig, Profile, ExportDone, FileSaved, FilesSaved, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, Meters,
   Favorite, Release, WvlibItem, WvlibList, T3kKind, T3kState, CompareResult, ModNow, Levels, LevelsCol,
 } from './types';
 import data from './demo.json';
@@ -1186,6 +1186,12 @@ export class DemoBackend implements Backend {
 
   async progress(): Promise<Progress | null> { return this.busy; }
   async exportPreset(): Promise<ExportDone | null> { throw new Error(NO_FILES); }
+  async exportModule(): Promise<FileSaved | null> { throw new Error(NO_FILES); }
+  async exportModules(): Promise<FilesSaved | null> { throw new Error(NO_FILES); }
+  async exportClone(): Promise<FileSaved | null> { throw new Error(NO_FILES); }
+  async exportClones(): Promise<FilesSaved | null> { throw new Error(NO_FILES); }
+  async exportIr(): Promise<FileSaved | null> { throw new Error(NO_FILES); }
+  async exportIrs(): Promise<FilesSaved | null> { throw new Error(NO_FILES); }
   async pickPreset(): Promise<PresetFile | null> { throw new Error(NO_FILES); }
   async importPreset() { throw new Error(NO_FILES); }
   async packPlan(): Promise<PackPlan> { throw new Error(NO_FILES); }

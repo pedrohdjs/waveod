@@ -9,9 +9,10 @@
   import T3kSheet from './T3kSheet.svelte';
   import t3kMark from '../assets/tone3000/t3k-mark.svg';
   import { KIND, nam } from '../lib/nam.svelte';
+  import { studio } from '../lib/store.svelte';
   import { t3k } from '../lib/t3k.svelte';
   import { decimal, num, t } from '../lib/i18n.svelte';
-  import type { NamFile } from '../lib/types';
+  import type { CloneSlot, NamFile } from '../lib/types';
 
   $effect(() => { untrack(() => void nam.enter()); });
 
@@ -20,6 +21,9 @@
   const d = $derived(nam.draft);
   const n = $derived(slots ? slots.filter((x) => x.kind === KIND.NAM || x.kind === KIND.NAM48).length : 0);
   const total = $derived(slots?.length ?? 20);
+  // a slot with something of the user's to take out: not empty, not broken, not a factory capture (one of the first
+  // ten slots plays its own while nothing was stored there)
+  const holds = (x: CloneSlot) => x.kind !== KIND.EMPTY && x.kind !== KIND.BROKEN && (x.kind !== KIND.ORIGINAL || x.named);
   // a Clone capture (the original's, or a long IR 2 one from a file) in grey, NAM in amber
   const tone = (k: number) =>
     (k === KIND.EMPTY ? 'empty' : k === KIND.ORIGINAL || k === KIND.LONG ? 'orig' : k === KIND.BROKEN ? 'bad' : 'nam');
@@ -42,7 +46,12 @@
       <h1>NAM</h1>
       <span class="sub">{t('nam.sub', { total })}</span>
     </div>
-    {#if slots}<span class="count">{t('nam.count', { n, total })}</span>{/if}
+    {#if slots}
+      <span class="count">{t('nam.count', { n, total })}</span>
+      <button class="all" disabled={!slots.some(holds)} title={t('takeout.nam_all_title')} onclick={() => studio.saveAll((b) => b.exportClones())}>
+        <Icon name="download" size={15} stroke={2} /> {t('takeout.all')}
+      </button>
+    {/if}
   </header>
 
   {#if !slots}
@@ -88,6 +97,12 @@
             <button onclick={() => t3k.begin('nam', (f) => nam.offer(f as NamFile))}>
               <img class="t3k" src={t3kMark} alt="" /> {t('t3k.browse')}
             </button>
+            {#if holds(s)}
+              <button title={s.kind === KIND.NAM || s.kind === KIND.NAM48 ? t('takeout.nam_title') : t('takeout.clone_title')}
+                      onclick={() => studio.saveOne((b) => b.exportClone(s.slot))}>
+                <Icon name="download" size={16} stroke={2.1} /> {t('takeout.one')}
+              </button>
+            {/if}
           </div>
         </section>
       {/if}
@@ -165,6 +180,13 @@
   h1 { margin: 0; font: 600 26px/30px var(--f-display); }
   .sub { font-size: 14px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .count { font-size: 14px; color: var(--second); white-space: nowrap; }
+  .all {
+    display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 16px; flex: none;
+    background: var(--surface); font: 600 15px/1 var(--f-display); white-space: nowrap; transition: background 0.15s;
+  }
+  .all :global(svg) { color: var(--second); }
+  .all:hover:not(:disabled) { background: var(--raised); }
+  .all:disabled { opacity: 0.5; cursor: default; }
   .note { margin: 24px; color: var(--second); }
   .body { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 0 20px 16px; }
 

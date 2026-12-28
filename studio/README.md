@@ -64,6 +64,7 @@ latency [L|R|SEND|AUX|PRESET]`.
 | `waveod_studio/irs.py` | user IRs: WAV conversion, the slot's bytes, the user IR file system |
 | `waveod_studio/nam.py` | NAM captures: the A2-Lite network of a `.nam` packed for a Clone slot |
 | `waveod_studio/ui/namview.py` | the NAM tab |
+| `waveod_studio/takeout.py` | captures, IRs and modules from the pedal into files (`../docs/export_media.md`) |
 | `waveod_studio/flashmap.py` | the flash areas (`src/fw/flash_map.h`), dump summaries |
 | `waveod_studio/bench.py` | protocol 11: an effect's cycles on its own (bench) and the preset playing (profile); the Performance tab and `../tools/bench.py` |
 | `waveod_studio/app.py` | the window |
@@ -83,6 +84,7 @@ latency [L|R|SEND|AUX|PRESET]`.
 | `tests/test_emulator.py` | every protocol operation against the firmware in the emulator |
 | `tests/test_controls_web.py` | the control tables as the new interface sends them (no pedal) |
 | `tests/test_irs.py` | WAV conversion and the user IR file system (no pedal) |
+| `tests/test_takeout.py` | captures, IRs and modules into files and back (no pedal; `--emu`: the firmware in the emulator) |
 | `tests/test_reamp.py` | re-amping: the loop the audio callback plays, its part, gain and fades, kept between runs (no pedal) |
 | `tests/test_level.py` | levelling: K-weighting and gated loudness against BS.1770, a run against a pretend pedal, apply / undo |
 | `tests/test_flash_web.py` | flash dumps and their summary against a fake pedal (no USB) |

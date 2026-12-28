@@ -5,7 +5,7 @@
 import type {
   CloneSlot, ControlsData, CtlTable, DumpDone, EqProfiles, FirmwareFile, IrFile, IrSlot, SettingChanges, SettingsReply, ModSettings, NamFile, UpdateDone,
   BackupInfo, CatalogItem, DrumPattern, DrumState, EditResult, FxLibrary, FxModule, Hello, Latency, LinkStatus, MidiPreview, ModulePick, PedalInfo, Param, PresetDetail, PresetEntry,
-  PresetFile, Progress, Rig, Profile, ExportDone, PackChoice, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, Meters,
+  PresetFile, Progress, Rig, Profile, ExportDone, FileSaved, FilesSaved, PackChoice, PackItem, PackPlan, BenchModule, BenchTarget, BenchOpts, BenchResult, ReampInfo, ReampState, Meters,
   ClipModel, Favorite, LevelPlan, LevelResult, LevelUndo, Release, WvlibList, T3kKind, T3kState, CompareResult, Levels,
 } from './types';
 
@@ -76,6 +76,12 @@ export interface Backend {
   pickModules(): Promise<ModulePick[] | null>;
   installModules(paths: string[]): Promise<FxLibrary>;
   removeModules(ids: number[]): Promise<FxLibrary>;
+  exportModule(id: number): Promise<FileSaved | null>;          // these six: null when cancelled
+  exportModules(): Promise<FilesSaved | null>;
+  exportClone(slot: number): Promise<FileSaved | null>;
+  exportClones(): Promise<FilesSaved | null>;
+  exportIr(slot: number): Promise<FileSaved | null>;
+  exportIrs(): Promise<FilesSaved | null>;
   // the community's library (wvlib): list, check a module, install it
   wvlibList(q: string, menu: string): Promise<WvlibList>;
   wvlibPreview(slug: string, file: string): Promise<ModulePick>;
@@ -203,6 +209,12 @@ interface PyApi {
   pick_modules(): Promise<ModulePick[] | null>;
   install_modules(paths: string[]): Promise<FxLibrary>;
   remove_modules(ids: number[]): Promise<FxLibrary>;
+  export_module(id: number): Promise<FileSaved | null>;
+  export_modules(): Promise<FilesSaved | null>;
+  export_clone(slot: number): Promise<FileSaved | null>;
+  export_clones(): Promise<FilesSaved | null>;
+  export_ir(slot: number): Promise<FileSaved | null>;
+  export_irs(): Promise<FilesSaved | null>;
   wvlib_list(q: string, menu: string): Promise<WvlibList>;
   wvlib_preview(slug: string, file: string): Promise<ModulePick>;
   wvlib_install(slug: string): Promise<{ library: FxLibrary; module: FxModule }>;
@@ -337,6 +349,12 @@ class PyBackend implements Backend {
   pickModules() { return this.api.pick_modules(); }
   installModules(paths: string[]) { return this.api.install_modules(paths); }
   removeModules(ids: number[]) { return this.api.remove_modules(ids); }
+  exportModule(id: number) { return this.api.export_module(id); }
+  exportModules() { return this.api.export_modules(); }
+  exportClone(slot: number) { return this.api.export_clone(slot); }
+  exportClones() { return this.api.export_clones(); }
+  exportIr(slot: number) { return this.api.export_ir(slot); }
+  exportIrs() { return this.api.export_irs(); }
   wvlibList(q: string, menu: string) { return this.api.wvlib_list(q, menu); }
   wvlibPreview(slug: string, file: string) { return this.api.wvlib_preview(slug, file); }
   wvlibInstall(slug: string) { return this.api.wvlib_install(slug); }

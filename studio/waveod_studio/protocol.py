@@ -521,10 +521,10 @@ class Pedal:
         r = self.request(IR_NAMES)
         return [r[160 + 17 * i:160 + 17 * (i + 1)].split(b'\0')[0].decode('latin-1') for i in range(irs.SLOTS)]
 
-    def user_irs(self):
-        """what the 20 slots hold, read from the flash (irs.user_slots: the directory and the used blocks only):
-        [None or dict(name, data)]"""
-        return irs.user_slots(lambda off, n: self.dump(irs.FS_BASE + off, n))
+    def user_irs(self, wanted=None):
+        """what the 20 slots hold, read from the flash (irs.user_slots: the directory and the used blocks only, of
+        the slots in `wanted` when given): [None or dict(name, data)]"""
+        return irs.user_slots(lambda off, n: self.dump(irs.FS_BASE + off, n), wanted)
 
     def write_ir(self, slot, name, data):
         """store `data` (4096 bytes: irs.pack) in user IR slot `slot` (0..19) under `name`; the pedal rebuilds

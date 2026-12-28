@@ -34,6 +34,7 @@ from waveod_studio import native as NV
 from waveod_studio import pack as PK
 from waveod_studio import protocol as P
 from waveod_studio import reamp as RP
+from waveod_studio import takeout as TO
 from waveod_studio import tone3000 as T3K
 from waveod_studio import updates as UP
 from waveod_studio import wvlib as WL
@@ -62,6 +63,8 @@ FILES = dict(
     backup=(('py.file_backup', '*.wvbak'),),
     firmware=(('py.file_firmware', '*.bin'),),
     nam=(('py.file_nam_any', '*.nam;*.tone;*.clo'), ('py.file_nam', '*.nam'), ('py.file_clone', '*.tone;*.clo')),
+    nam_out=(('py.file_nam', '*.nam'),),
+    clone_out=(('py.file_clone', '*.tone'),),
     module=(('py.file_module', '*.elf'),),
     bench=(('py.file_bench_any', '*.elf;*.c'), ('py.file_bench_elf', '*.elf'), ('py.file_bench_c', '*.c')),
     dump=(('py.file_dump', '*.bin'),),
@@ -1190,6 +1193,48 @@ class Api:
             return self._written(p, lib)
         return self._long(tr('py.task_lib_write'), go, unit='KB')
 
+    def export_module(self, id_):
+        """an installed module into an .elf the user names, the file it was installed from byte for byte: dict(file)
+        or None when cancelled"""
+        m = self._modules().find(int(id_))
+        if m is None:
+            raise RuntimeError(tr('py.takeout_gone'))
+        return self._save_one('module', 'modules', m.name, '.elf', bytes(m.elf))
+
+    def export_modules(self):
+        """every installed module into a folder the user picks: dict(folder, count, skipped) or None"""
+        folder = self._ask_folder('modules')
+        if not folder:
+            return None
+        return self._save_many(folder, [(m.name, '.elf', bytes(m.elf)) for m in self._modules()], [])
+
+    def _modules(self):
+        label = tr('py.task_lib_read')
+        return self._long(label, lambda p, prog: self._lib_now(p, prog), unit='KB')
+
+    # what the pedal holds into files (takeout.py): read inside the pedal's call, written outside it
+    def _save_one(self, types, kind, name, ext, body):
+        """a file the user names (`name` offered): dict(file) or None when cancelled"""
+        path = self._ask_path(True, file_types(types), kind, TO.file_name(name, 'waveod') + ext)
+        if not path:
+            return None
+        if not path.lower().endswith(ext):
+            path += ext
+        try:
+            with open(path, 'wb') as f:
+                f.write(body)
+        except OSError as e:
+            raise RuntimeError(tr('py.takeout_write', error=e)) from None
+        return dict(file=os.path.basename(path))
+
+    @staticmethod
+    def _save_many(folder, files, skipped):
+        try:
+            names = TO.save_all(folder, files)
+        except OSError as e:
+            raise RuntimeError(tr('py.takeout_write', error=e)) from None
+        return dict(folder=os.path.basename(folder) or folder, count=len(names), skipped=skipped)
+
     def _lib_now(self, p, prog=None):
         """the pedal's library: the one last read while the pedal still has it (same size and crc), else read"""
         info = p.library_info()
@@ -1375,6 +1420,42 @@ class Api:
             return p.clones()
         return [dict(s, kind_text=P.CLONE_KINDS.get(s['kind'], '?')) for s in self._call(go)]
 
+    def export_clone(self, slot):
+        """what Clone slot `slot` holds into a file the user names, a .nam or a .tone (takeout.py): dict(file) or None
+        when cancelled"""
+        i = int(slot)
+        s = self._call(lambda p: PK.clone_data(p, [i]))[i]
+        if s is None:                               # empty, or a factory capture: nothing of the user's
+            raise RuntimeError(tr('py.takeout_empty', n=i + 1))
+        name = s['name'] or 'Clone %d' % (i + 1)
+        try:
+            ext, body = TO.clone_file(s['data'], name)
+        except ValueError as e:
+            raise RuntimeError(str(e)) from None
+        return self._save_one('nam_out' if ext == '.nam' else 'clone_out', 'nam', name, ext, body)
+
+    def export_clones(self):
+        """every capture stored in the Clone slots into a folder the user picks: dict(folder, count, skipped (the
+        names of those that do not play: broken)) or None"""
+        folder = self._ask_folder('nam')
+        if not folder:
+            return None
+
+        def go(p, prog):
+            state = {e['slot']: e for e in p.clones()}
+            return PK.clone_data(p, [n for n, e in state.items() if e['kind'] != P.CLONE_EMPTY], state)
+        slots = self._long(tr('py.task_takeout'), go, unit='')
+        files, skipped = [], []
+        for n, s in sorted(slots.items()):
+            if s is None:
+                continue
+            name = s['name'] or 'Clone %d' % (n + 1)
+            try:
+                files.append((name, *TO.clone_file(s['data'], name)))
+            except ValueError:
+                skipped.append(name)
+        return self._save_many(folder, files, skipped)
+
     # ------------------------------------------------------------------ the firmware (usb/qmeupdate.py)
     def pick_firmware(self):
         """a firmware .bin the user picks, checked as the original editor checks it; None when cancelled"""
@@ -1545,6 +1626,23 @@ class Api:
         return [dict(slot=i, name=(slots[i] or {}).get('name') or names[i], used=slots[i] is not None,
                      samples=[round(v, 6) for v in IRS.unpack(slots[i]['data'])] if slots[i] else None)
                 for i in range(IRS.SLOTS)]
+
+    def export_ir(self, slot):
+        """user IR `slot` into a .wav the user names: dict(file) or None when cancelled"""
+        i = int(slot)
+        s = self._call(lambda p: p.user_irs([i]))[i]
+        if s is None:
+            raise RuntimeError(tr('py.takeout_empty', n=i + 1))
+        return self._save_one('ir', 'irs', s['name'] or 'IR %d' % (i + 1), *TO.ir_file(s['data']))
+
+    def export_irs(self):
+        """every user IR into a folder the user picks: dict(folder, count, skipped) or None"""
+        folder = self._ask_folder('irs')
+        if not folder:
+            return None
+        slots = self._long(tr('py.task_takeout'), lambda p, prog: p.user_irs(), unit='')
+        return self._save_many(folder, [(s['name'] or 'IR %d' % (i + 1), *TO.ir_file(s['data']))
+                                        for i, s in enumerate(slots) if s], [])
 
     def pick_ir(self):
         """a .wav the user picks, converted as the slot would hold it (ir_preview), or None when cancelled"""
@@ -1871,6 +1969,17 @@ class Api:
             r = r[0] if r else None
         if r:
             self._dirs[kind] = os.path.dirname(r)
+        return r or None
+
+    def _ask_folder(self, kind):
+        """a folder the user picks (the last one of that kind offered); its path or None"""
+        import webview
+        if self._window is None:
+            raise RuntimeError(tr('py.no_window'))
+        r = self._window.create_file_dialog(webview.FileDialog.FOLDER, directory=self._dirs.get(kind, ''))
+        r = r[0] if isinstance(r, (list, tuple)) and r else r
+        if r:
+            self._dirs[kind] = r
         return r or None
 
     # ------------------------------------------------------------------ re-amping (reamp.py): not calls to the pedal's

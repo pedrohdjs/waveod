@@ -289,6 +289,9 @@ export interface CloneSlot {
   loudness?: number;
   crc?: number;
 }
+/** what the pedal holds saved to files: one the user named, or all of a kind into a folder (skipped: broken ones) */
+export interface FileSaved { file: string }
+export interface FilesSaved { folder: string; count: number; skipped: string[] }
 /** a .nam picked for a slot, nothing written yet */
 export interface NamFile {
   path: string;

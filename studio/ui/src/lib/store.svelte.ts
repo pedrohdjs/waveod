@@ -9,7 +9,7 @@ import { i18n, t, tn, type Choice, type MsgKey, isText } from './i18n.svelte';
 import { EDIT } from './types';
 import type {
   BlockClip, CatalogItem, CtlTable, EditResult, Favorite, Hello, LinkStatus, ModSettings, PackChoice, PackPlan, Param, PresetDetail, PresetEntry,
-  NativeBlock, Progress, Rig,
+  FileSaved, FilesSaved, NativeBlock, Progress, Rig,
 } from './types';
 import { stepped, valueText } from './format';
 import { DST, RP, SRC, movesTo, routeInsert, type RouteShape } from './route';
@@ -1162,6 +1162,29 @@ class Studio {
       this.say(t('store.exported_pack', { label: presetLabel(index), file: r.file,
                                           what: parts.length ? parts.join(', ') : t('store.pack_preset_only') }) +
                (r.missing.length ? ' ' + t('store.export_missing', { list: r.missing.join(', ') }) : ''));
+    } catch (e) {
+      this.say(errorText(e), 'error');
+    }
+  }
+
+  /** a capture, an IR or an effect the pedal holds, into a file the user names */
+  async saveOne(fn: (b: Backend) => Promise<FileSaved | null>) {
+    if (!this.backend) return;
+    try {
+      const r = await this.withProgress('', () => fn(this.backend!), true);
+      if (r) this.say(t('takeout.saved', { file: r.file }));
+    } catch (e) {
+      this.say(errorText(e), 'error');
+    }
+  }
+
+  /** all of them into a folder the user picks */
+  async saveAll(fn: (b: Backend) => Promise<FilesSaved | null>) {
+    if (!this.backend) return;
+    try {
+      const r = await this.withProgress('', () => fn(this.backend!), true);
+      if (r) this.say(tn('takeout.saved_all', r.count, { folder: r.folder }) +
+                      (r.skipped.length ? ' ' + t('takeout.skipped', { list: r.skipped.join(', ') }) : ''));
     } catch (e) {
       this.say(errorText(e), 'error');
     }

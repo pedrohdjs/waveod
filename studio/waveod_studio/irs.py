@@ -142,16 +142,25 @@ def unpack(data):
     return [v / FULL for v in struct.unpack('<%di' % SAMPLES, data[:DATA_SIZE])]
 
 
+def wav(data):
+    """a slot's 4096 bytes as a WAV file (mono, 24 bits, 44.1 kHz): convert() reads the same samples back"""
+    pcm = b''.join(max(-FULL, min(FULL - 1, v)).to_bytes(3, 'little', signed=True)
+                   for v in struct.unpack('<%di' % SAMPLES, data[:DATA_SIZE]))
+    return (b'RIFF' + struct.pack('<I', 36 + len(pcm)) + b'WAVEfmt ' +
+            struct.pack('<IHHIIHH', 16, 1, 1, RATE, RATE * 3, 3, 24) + b'data' + struct.pack('<I', len(pcm)) + pcm)
+
+
 def default_name(path):
     return os.path.splitext(os.path.basename(path))[0].encode('latin-1', 'replace').decode('latin-1')[:NAME_MAX]
 
 
 # ---------------------------------------------------------------------- the file system (src/fw/ir_store.c)
-def user_slots(read):
+def user_slots(read, wanted=None):
     """the user IR file system -> [None or dict(name, data)] per slot, read the way the firmware reads it: three
     directory sectors {u16 0x5AFA, .., u16 sector size @4, .., u8 directory index @0xB, u8 entries @0xC, u8 entry
     size @0xD}, entries marked 'Z' with the data block at u16 @2 and the name at 8. read(offset, n) gives bytes of
-    the area (offsets from FS_BASE): only the directory sectors and the slots' blocks are read."""
+    the area (offsets from FS_BASE): only the directory sectors and the slots' blocks are read (wanted: of these
+    slots only, the others are None)."""
     out = [None] * SLOTS
     head = read(0, 0x10)
     if len(head) < 0x10 or struct.unpack_from('<H', head)[0] >> 7 != FS_MAGIC >> 7:
@@ -168,6 +177,8 @@ def user_slots(read):
         if struct.unpack_from('<H', area, h)[0] == FS_MAGIC:
             dirs[area[h + 0x0b]] = h                        # the last sector with that index wins, as in ir_store.c
     for n in range(min(cap, SLOTS)):
+        if wanted is not None and n not in wanted:
+            continue
         h = dirs.get(n // per)
         if h is None:
             continue

@@ -9,6 +9,7 @@
   import T3kSheet from './T3kSheet.svelte';
   import t3kMark from '../assets/tone3000/t3k-mark.svg';
   import { irs } from '../lib/irs.svelte';
+  import { studio } from '../lib/store.svelte';
   import { t3k } from '../lib/t3k.svelte';
   import type { IrFile } from '../lib/types';
   import { curvePath, response, topOf } from '../lib/irmath';
@@ -61,7 +62,12 @@
       <h1>IRs</h1>
       <span class="sub">{t('irs.sub')}</span>
     </div>
-    {#if slots}<span class="count">{t('irs.count', { n: used })}</span>{/if}
+    {#if slots}
+      <span class="count">{t('irs.count', { n: used })}</span>
+      <button class="all" disabled={!used} title={t('takeout.ir_all_title')} onclick={() => studio.saveAll((b) => b.exportIrs())}>
+        <Icon name="download" size={15} stroke={2} /> {t('takeout.all')}
+      </button>
+    {/if}
   </header>
 
   {#if !slots}
@@ -125,6 +131,11 @@
             <button onclick={() => t3k.begin('ir', (f) => irs.offer(f as IrFile))}>
               <img class="t3k" src={t3kMark} alt="" /> {t('t3k.browse')}
             </button>
+            {#if s.used}
+              <button title={t('takeout.ir_title')} onclick={() => studio.saveOne((b) => b.exportIr(s.slot))}>
+                <Icon name="download" size={16} stroke={2.1} /> {t('takeout.one')}
+              </button>
+            {/if}
           </div>
         </section>
       {/if}
@@ -188,6 +199,13 @@
   h1 { margin: 0; font: 600 26px/30px var(--f-display); }
   .sub { font-size: 14px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .count { font-size: 14px; color: var(--second); white-space: nowrap; }
+  .all {
+    display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 16px; flex: none;
+    background: var(--surface); font: 600 15px/1 var(--f-display); white-space: nowrap; transition: background 0.15s;
+  }
+  .all :global(svg) { color: var(--second); }
+  .all:hover:not(:disabled) { background: var(--raised); }
+  .all:disabled { opacity: 0.5; cursor: default; }
   .note { margin: 24px; color: var(--second); }
   .body { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 0 20px 16px; }
 

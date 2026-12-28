@@ -332,5 +332,18 @@
   "studio.t3k.intro_title": "waveod Studio + TONE3000",
   "studio.t3k.intro_text": "waveod Studio se conecta a TONE3000 para darte acceso a una enorme biblioteca de capturas Neural Amp Modeler (NAM) e IR de equipos analógicos reales, creadas por una comunidad global de músicos.",
   "studio.t3k.intro_hint": "Inicias sesión en TONE3000 con tu correo y un código de 6 dígitos; el catálogo se abre en una ventana del Studio. waveod es un proyecto independiente.",
-  "studio.t3k.continue": "Continuar"
+  "studio.t3k.continue": "Continuar",
+  "studio.takeout.one": "Descargar…",
+  "studio.takeout.all": "Descargar todo…",
+  "studio.takeout.saved": "{file} guardado",
+  "studio.takeout.saved_all_one": "{n} archivo guardado en {folder}",
+  "studio.takeout.saved_all_other": "{n} archivos guardados en {folder}",
+  "studio.takeout.skipped": "Quedaron fuera, dañadas en el pedal: {list}.",
+  "studio.takeout.nam_title": "Guarda un .nam con la red A2-Lite que tiene el slot",
+  "studio.takeout.clone_title": "Guarda un .tone con la captura tal como la tiene el slot",
+  "studio.takeout.ir_title": "Guarda un .wav con las 1024 muestras que tiene el pedal",
+  "studio.takeout.fx_title": "Guarda el .elf que se instaló",
+  "studio.takeout.nam_all_title": "Todas las capturas guardadas en los slots, un archivo por cada una, en la carpeta que elijas",
+  "studio.takeout.ir_all_title": "Todos los IR guardados en los slots, un .wav por cada uno, en la carpeta que elijas",
+  "studio.takeout.fx_all_title": "Todos los módulos instalados, un .elf por cada uno, en la carpeta que elijas"
 }

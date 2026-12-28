@@ -95,6 +95,24 @@ def slot_data(data):
     return bytes(out[:STORED])
 
 
+def file_data(slot):
+    """slot_data the other way: a whole capture file (SIZE bytes) of what a Clone slot holds. The slot keeps the first
+    STORED bytes, so an IR 2 that went past them ends there. Its levels are the pedal's, so an "HTSI" capture stored
+    as it came leaves as "VTSI" (read again, it must not be brought to the pedal's levels)."""
+    if not is_capture(slot):
+        raise ValueError('not a capture')
+    out = bytearray(bytes(slot[:STORED]).ljust(SIZE, b'\0'))
+    if out[:4] == b'HTSI':
+        out[:4] = b'VTSI'
+    off, n = struct.unpack_from('<Ii', out, 0x80)
+    fit = (STORED - DATA) // 4 - off
+    if 0 < fit < n:
+        struct.pack_into('<i', out, 0x84, fit)
+    c = crc16(out[0x0c:])
+    out[8:10] = bytes((c >> 8, c & 0xff))
+    return bytes(out)
+
+
 def load(path):
     """a capture file's bytes, checked (RuntimeError with a message for the user when it is not one)"""
     try:
