@@ -60,6 +60,9 @@
           <div class="meter"><span style:width="{Math.max(usedPct, lib.used ? 1 : 0)}%"></span></div>
           <span>{usage}</span>
         </div>
+        <button class="all" disabled={!lib.modules.length} title={t('takeout.fx_all_title')} onclick={() => studio.saveAll((b) => b.exportModules())}>
+          <Icon name="download" size={15} stroke={2} /> {t('takeout.all')}
+        </button>
       {/if}
       <button class="primary" onclick={() => effects.pick()}><Icon name="upload" size={16} stroke={2.1} /> {t('fx.install')}</button>
     {/if}
@@ -100,6 +103,9 @@
               <span class="menu">{mi.name}{m.category ? ` · ${m.category}` : ''}</span>
               <h2>{m.name}</h2>
             </div>
+            <button class="all" title={t('takeout.fx_title')} onclick={() => studio.saveOne((b) => b.exportModule(m.id))}>
+              <Icon name="download" size={16} stroke={2} /> {t('takeout.one')}
+            </button>
             <button class="danger" onclick={() => effects.remove(m)}><Icon name="trash" size={16} stroke={2} /> {t('common.remove')}</button>
           </div>
           <dl class="facts">
@@ -181,6 +187,13 @@
   }
   .primary:hover:not(:disabled) { background: var(--accent-hover); }
   .primary:disabled { opacity: 0.5; cursor: default; }
+  .all {
+    display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 16px; flex: none;
+    background: var(--surface); font: 600 15px/1 var(--f-display); white-space: nowrap; transition: background 0.15s;
+  }
+  .all :global(svg) { color: var(--second); }
+  .all:hover:not(:disabled) { background: var(--raised); }
+  .all:disabled { opacity: 0.5; cursor: default; }
   .note { margin: 24px; color: var(--second); }
   .empty { max-width: 560px; margin: 60px auto; text-align: center; }
   .empty h2 { margin: 0 0 10px; font: 600 26px var(--f-display); }
@@ -206,6 +219,7 @@
   .detail { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 24px 24px; border-radius: 16px; background: var(--sunk); }
   .head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
   .head > div { flex: 1; min-width: 0; }
+  .head .all { align-self: flex-start; }
   .badge { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; background: var(--dark); color: var(--c); flex: none; }
   .menu { font: 600 15px var(--f-display); color: var(--c); }
   h2 { margin: 2px 0 0; font: 600 32px/36px var(--f-display); }

@@ -390,5 +390,10 @@
   "studio.py.unit_percent": "%",
   "studio.py.update_sending": "Senden: {section}",
   "studio.py.update_pedal_writing": "Das Pedal schreibt die Firmware",
-  "studio.py.update_same": "Das Pedal hat diese Firmware bereits."
+  "studio.py.update_same": "Das Pedal hat diese Firmware bereits.",
+  "studio.py.task_takeout": "Pedal wird gelesen",
+  "studio.py.takeout_empty": "Slot {n} enthält nichts zum Herunterladen",
+  "studio.py.takeout_gone": "Dieser Effekt ist nicht mehr auf dem Pedal",
+  "studio.py.takeout_bad_clone": "„{name}“ ist auf dem Pedal beschädigt: kein Capture zum Speichern",
+  "studio.py.takeout_write": "Die Datei konnte nicht gespeichert werden: {error}"
 }

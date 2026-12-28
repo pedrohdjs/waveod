@@ -139,5 +139,47 @@ def is_capture(data):
         zlib.crc32(data[HEADER:HEADER + NUM_WEIGHTS * 4]) == crc
 
 
+def unpack(data):
+    """the .nam weight list of a capture's bytes: pack() undone (every weight is the float32 the slot holds)"""
+    w = struct.unpack_from('<%df' % NUM_WEIGHTS, data, HEADER)
+    out, at = list(w[:C]), C                                  # rechannel
+    for K in KERNELS:
+        out += [w[at + k * 9 + j * C + i] for i in range(C) for j in range(C) for k in range(K)]
+        at += K * 9
+        out += w[at:at + 2 * C]                               # conv bias, input mixin
+        at += 2 * C
+        out += [w[at + j * C + i] for i in range(C) for j in range(C)]
+        at += 9
+        out += w[at:at + C]                                   # layer1x1 bias
+        at += C
+    out += [w[at + k * C + j] for j in range(C) for k in range(HEAD_K)]
+    out += w[at + HEAD_K * C:]                                # head bias, head_scale
+    return out
+
+
+def document(data, name):
+    """a .nam document (json) of the A2-Lite network a slot holds, for this Studio and any NAM player that takes A2:
+    the config the trainer writes for it, the slot's weights, sample rate and loudness"""
+    if not is_capture(data):
+        raise ValueError('not a NAM capture')
+    loud, fs = struct.unpack_from('<ff', data, 8)
+    weights, n = unpack(data), len(KERNELS)
+
+    def film():
+        return dict(active=False, shift=True, groups=1)
+    layer = dict(input_size=1, condition_size=1, head=dict(out_channels=1, kernel_size=HEAD_K, bias=True), channels=C,
+                 kernel_sizes=KERNELS, dilations=DILATIONS,
+                 activation=[dict(type='LeakyReLU', negative_slope=0.01) for _ in range(n)], bottleneck=C,
+                 head1x1=dict(active=False, out_channels=1, groups=1), layer1x1=dict(active=True, groups=1),
+                 groups_input=1, groups_input_mixin=1,
+                 **{k: film() for k in ('conv_pre_film', 'conv_post_film', 'input_mixin_pre_film',
+                                        'input_mixin_post_film', 'activation_pre_film', 'activation_post_film',
+                                        'layer1x1_post_film', 'head1x1_post_film')},
+                 gating_mode=['none'] * n, secondary_activation=[None] * n, slimmable=None)
+    return dict(version='0.7.0', metadata=dict(name=name, loudness=loud), architecture='WaveNet',
+                config=dict(layers=[layer], head=None, head_scale=weights[-1]), weights=weights,
+                sample_rate=int(fs) if fs == int(fs) else fs)
+
+
 def default_name(path):
     return os.path.splitext(os.path.basename(path))[0][:NAME_MAX]

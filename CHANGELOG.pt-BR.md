@@ -9,6 +9,11 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
   MIDI. A tela do próprio CC tem o ajuste em `CC value`, que é `All` até você escolher um, na pedaleira e no waveod
   Studio (que precisa deste firmware). As ações criadas antes funcionam como antes; um
   firmware mais antigo ignora as novas, e um preset salvo nele as perde.
+- O waveod Studio baixa o que está no pedal: `Baixar…` numa captura NAM ou do Clone (`.nam`, `.tone`), num IR de
+  usuário (`.wav`) ou num efeito instalado (`.elf`), e `Baixar tudo…` para uma tela inteira, numa pasta. Não precisa
+  atualizar o firmware. O efeito é o arquivo instalado, byte a byte. A captura e o IR soam como no pedal, mas o que ele
+  nunca guardou não volta: a rede A2 completa e o autor de um `.nam`, um IR além de 23,2 ms. Veja
+  [docs/export_media.md](docs/export_media.md).
 
 ## v0.6.0
 

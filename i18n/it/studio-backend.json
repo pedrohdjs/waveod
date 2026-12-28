@@ -390,5 +390,10 @@
   "studio.py.unit_percent": "%",
   "studio.py.update_sending": "Invio: {section}",
   "studio.py.update_pedal_writing": "Il pedale sta scrivendo il firmware",
-  "studio.py.update_same": "Il pedale ha già questo firmware."
+  "studio.py.update_same": "Il pedale ha già questo firmware.",
+  "studio.py.task_takeout": "Lettura del pedale",
+  "studio.py.takeout_empty": "Lo slot {n} non contiene nulla da scaricare",
+  "studio.py.takeout_gone": "Questo effetto non è più sul pedale",
+  "studio.py.takeout_bad_clone": "“{name}” è danneggiata sul pedale: nessuna cattura da salvare",
+  "studio.py.takeout_write": "Impossibile salvare il file: {error}"
 }

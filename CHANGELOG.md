@@ -9,6 +9,11 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   own screen has it as `CC value`, `All` unless you choose one, on the pedal and in waveod Studio (it needs this
   firmware). The actions made before work as they did; older firmware ignores
   the new ones, and a preset saved there loses them.
+- waveod Studio downloads what is on the pedal: `Download…` on a NAM or Clone capture (`.nam`, `.tone`), a user IR
+  (`.wav`) or an installed effect (`.elf`), and `Download all…` for a whole screen into a folder. No firmware update
+  needed. An effect is the installed file byte for byte. A capture and an IR sound as they do on the pedal, but what
+  the pedal never kept does not come back: the full A2 network and the author of a `.nam`, an IR past 23.2 ms. See
+  [docs/export_media.md](docs/export_media.md).
 
 ## v0.6.0
 

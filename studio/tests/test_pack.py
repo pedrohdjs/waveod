@@ -184,8 +184,9 @@ class FakePedal:
         img = clone_fs({k: v for k, v in self.clone.items() if k < irs.CLONE_FS_SLOTS})
         return img[off - irs.CLONE_FS_BASE:off - irs.CLONE_FS_BASE + n]
 
-    def user_irs(self):
-        return [dict(name=self.ir[n][0], data=self.ir[n][1]) if n in self.ir else None for n in range(irs.SLOTS)]
+    def user_irs(self, wanted=None):
+        return [dict(name=self.ir[n][0], data=self.ir[n][1]) if n in self.ir and (wanted is None or n in wanted) else None
+                for n in range(irs.SLOTS)]
 
     def ir_names(self):
         return [self.ir[n][0] if n in self.ir else 'User IR %d' % (n + 1) for n in range(irs.SLOTS)]
@@ -334,7 +335,7 @@ def test_python(tmp):
     d.clone[28] = ('Far', original_capture(9))
     check(by(pack.plan(pack.read(p2), pack.survey(d, pack.read(p2))), 'clone:11')['dst'] == 28,
           'plan: the original capture found in Clone 29 (past the file system)')
-    got = pack._clone_data(d, [3, 28, 30])
+    got = pack.clone_data(d, [3, 28, 30])
     check(got[3] is None and got[30] is None and got[28]['name'] == 'Far' and
           got[28]['data'].rstrip(b'\xff') == original_capture(9).rstrip(b'\xff'),
           'Clone 29 read from its own block, Clone 31 empty')
